@@ -137,7 +137,7 @@ def total_sales(request):
     start_date = parse_date(request.GET.get("start_date"))
     end_date = parse_date(request.GET.get("end_date"))
     sales = Order.objects.filter(
-        OrderType="Sale",
+        OrderType="Customer",
         Status="Confirmed",
         OrderDate__date__range=(start_date, end_date)
     )
@@ -155,7 +155,7 @@ def top_5_customers(request):
     end_date = timezone.now()
 
     customers = Customer.objects.annotate(total_purchase=Sum("Orders__price",
-                    filter=(Q(Orders__OrderType='Sale'),
+                    filter=(Q(Orders__OrderType='Customer'),
                             Q(Orders__Status='Confirmed'),
                             Q(Orders__OrderDate__range=(start_date, end_date)))
                                                              )).filter(total_purchase__isnull=False).order_by('-total_purchase')[:5]
@@ -174,7 +174,7 @@ def top_5_customers(request):
 def top_3_selling_books(request):
     category = request.GET.get("category")
     books = Book.objects.filter(category=category).annotate(total=Sum("OrderItem__Quantity",filter=Q(
-                orderitem__OrderID__OrderType="Sale",
+                orderitem__OrderID__OrderType="Customer",
                 orderitem__OrderID__Status="Confirmed"
             ))).filter(total__gt=0).order_by('-total')[:3]
 
@@ -194,7 +194,7 @@ def top_3_selling_books(request):
 def total_num_of_orders(request,isbn):
     count = OrderItem.objects.filter(
         ISBN=isbn,
-        OrderID__OrderType="Purchase"
+        OrderID__OrderType="Publisher"
     ).aggregate(
         total=Count("OrderID", distinct=True)
     )["total"]
@@ -207,7 +207,7 @@ def total_num_of_orders(request,isbn):
 @admin_only
 def pending_orders(request):
     orders = OrderItem.objects.filter(
-        OrderID__OrderType="Purchase",
+        OrderID__OrderType="Publisher",
         OrderID__Status="Pending"
     ).values(
         "OrderID__OrderID",
