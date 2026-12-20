@@ -53,6 +53,7 @@ class User(AbstractBaseUser):
 class Customer(models.Model):
     user = models.OneToOneField(User,primary_key=True, on_delete=models.CASCADE, db_column='UserID')
     shipping_address = models.CharField(max_length=300)
+    phone_number = models.CharField(max_length=20)  ## added 
 
     class Meta:
         db_table = 'Customer'
