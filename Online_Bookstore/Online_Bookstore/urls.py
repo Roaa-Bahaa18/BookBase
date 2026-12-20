@@ -18,6 +18,8 @@ from django.contrib import admin
 from django.urls import path
 from books import views
 
+from accounts import views as acc_views
+
 urlpatterns = [
     path('books/', admin.site.urls),
     path('books/', views.get_books, name='get_books'),
@@ -36,5 +38,19 @@ urlpatterns = [
     path('books/top_3_selling_books/',views.top_3_selling_books,name='top_3_selling_books'),
     path('books/total_num_of_orders/<str:isbn>/',views.total_num_of_orders,name='total_num_of_orders'),
     path('books/pending_orders',views.pending_orders,name='pending_orders'),
+
+
+    path('auth/register/', acc_views.register, name='register'),
+    path('auth/profile/', acc_views.edit_profile, name='edit_profile'),
+    path('auth/change-password/', acc_views.change_password, name='change_password'),
+    path('auth/logout/', acc_views.logout_user, name='logout_user'),
+    
+    path('cart/add/', acc_views.add_to_cart, name='add_to_cart'),
+    path('cart/', acc_views.view_cart, name='view_cart'),
+    path('cart/remove/', acc_views.remove_from_cart, name='remove_from_cart'),
+    path('cart/clear/', acc_views.clear_cart, name='clear_cart'),
+    path('cart/checkout/', acc_views.checkout, name='checkout'),
+    path('orders/history/', acc_views.view_past_orders, name='view_past_orders'),
+    path('customer/books/search/', acc_views.customer_search_books, name='customer_search_books'),
 
 ]
