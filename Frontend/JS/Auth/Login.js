@@ -1,17 +1,19 @@
 
 const API = 'http://127.0.0.1:8000';
 
-//CSRF Token
+//CSRF Token from the browsers cookie so javascript can send request
 function getCookie(name) {
     let cookieValue = null;
-
+//check if cookie exists
     if (document.cookie) {
         const cookies = document.cookie.split(';');
 
         for (let cookie of cookies) {
             cookie = cookie.trim();
 
+            // check if it is the requested cookie
             if (cookie.startsWith(name + '=')) {
+                //remove cookie name and the = sign
                 cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
                 break;
             }
@@ -20,7 +22,7 @@ function getCookie(name) {
 
     return cookieValue;
 }
-
+// for the eye sign in the password form
 document.getElementById('togglePassword').addEventListener('click', () => {
     const password = document.getElementById('password');
     const togglePassword = document.getElementById('togglePassword');
@@ -34,6 +36,7 @@ document.getElementById('togglePassword').addEventListener('click', () => {
     }
 });
 
+//retrieve form values when user submits the form
 document.getElementById('loginBtn').addEventListener('click', async () => {
 
     const email = document.getElementById('email').value;
@@ -53,9 +56,10 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     }
 
     try {
+        //change btn text and disable it
         button.innerText = 'Signing in..';
         button.disabled = true;
-
+        //send request to django
         const response = await fetch(`${API}/auth/login/`, {
             method: 'POST',
             credentials: 'include',
