@@ -128,15 +128,14 @@ document.getElementById('registerBtn').addEventListener('click', async () => {
                 'X-CSRFToken': getCookie('csrftoken')
             },
             body: JSON.stringify({
-                FirstName: firstname,
-                LastName: lastname,
-                PhoneNumber: phone,
-                username: username,
-                Email: email,
-                ShippingAddress: shippingaddress,
-                Password: password,
-                ConfirmPassword: confirmPassword
-            })
+                email: email,
+                password: password,
+                first_name: firstname,
+                last_name: lastname,
+                phone_number: phone,
+                shipping_address: shippingaddress,
+                username: username
+})
         });
 
         const data = await response.json();
