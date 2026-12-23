@@ -74,6 +74,7 @@ document.querySelectorAll('.category-item').forEach(item => {
             }
 
 });
+});
 
 document.getElementById('bookSearch').addEventListener('input', async event => {
     const search = event.target.value.toLowerCase();

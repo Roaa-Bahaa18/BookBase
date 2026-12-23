@@ -401,6 +401,7 @@ html {
     border-radius: 15px;
     box-shadow: 0 4px 15px rgba(92, 64, 51, 0.12);
     text-align: center;
+    display: none;
 }
 
 .checkout-section h2 {
