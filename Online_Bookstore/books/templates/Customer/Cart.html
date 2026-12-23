@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+   <meta charset = "UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>BookBase - Cart</title>
+        <link rel="icon" type="image/png" href="../../Images/logo.png?v=1">
+   <link rel="shortcut icon" type="image/png" href="../../Images/logo.png?v=1">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+<body>
+<nav class="navbar px-4 py-3">
+    <a class="navbar-brand">
+        <span style="color:#E6D5B8;">&lt;</span><span class="logo-code">BookBase</span><span style="color:#E6D5B8;">/&gt;</span>
+         </a> 
+ 
+</nav>
+       <div class="hero cart-hero">
+        <div class="floating-words" aria-hidden="true">
+            <span class="floating-word" style="left:2%; top:100%; font-size:1.1rem; animation-duration:18s; animation-delay:0s;">BookBase</span>
+            <span class="floating-word" style="left:10%; top:100%; font-size:0.8rem; animation-duration:21s; animation-delay:5s;">📖</span>
+            <span class="floating-word" style="left:18%; top:100%; font-size:1.3rem; animation-duration:16s; animation-delay:2s;">BookBase</span>
+            <span class="floating-word" style="left:26%; top:100%; font-size:0.9rem; animation-duration:24s; animation-delay:9s;">📚</span>
+            <span class="floating-word" style="left:34%; top:100%; font-size:1rem; animation-duration:19s; animation-delay:4s;">BookBase</span>
+            <span class="floating-word" style="left:42%; top:100%; font-size:1.4rem; animation-duration:15s; animation-delay:11s;">📖</span>
+            <span class="floating-word" style="left:50%; top:100%; font-size:0.85rem; animation-duration:26s; animation-delay:1s;">BookBase</span>
+            <span class="floating-word" style="left:58%; top:100%; font-size:1.2rem; animation-duration:17s; animation-delay:7s;">📚</span>
+            <span class="floating-word" style="left:66%; top:100%; font-size:0.95rem; animation-duration:20s; animation-delay:3s;">BookBase</span>
+            <span class="floating-word" style="left:74%; top:100%; font-size:1.1rem; animation-duration:23s; animation-delay:12s;">BookBase</span>
+            <span class="floating-word" style="left:81%; top:100%; font-size:0.9rem; animation-duration:18s; animation-delay:6s;">📖</span>
+            <span class="floating-word" style="left:88%; top:100%; font-size:1.3rem; animation-duration:22s; animation-delay:8s;">BookBase</span>
+            <span class="floating-word" style="left:6%; top:100%; font-size:1rem; animation-duration:20s; animation-delay:10s;">📚</span>
+            <span class="floating-word" style="left:46%; top:100%; font-size:0.85rem; animation-duration:25s; animation-delay:13s;">BookBase</span>
+            <span class="floating-word" style="left:62%; top:100%; font-size:1.15rem; animation-duration:16s; animation-delay:14s;">📖</span>
+            <span class="floating-word" style="left:94%; top:100%; font-size:0.9rem; animation-duration:19s; animation-delay:15s;">BookBase</span>
+        </div>
+<main class="cart-page">
+    <h2>Shopping Cart</h2>
+    <div class="cart-container" id="cartContainer">
+        Empty Cart
+    </div>
+    <div class="cart-summary">
+        <h3>Your Order</h3>
+        <p>Total: <span id="cartTotal">0 EGP</span></p>
+       <button type="button" id="checkoutBtn">Checkout</button>
+        <a href="Customerpage.html" class="continue-shopping">Continue Shopping</a>
+    </div>
+    <section class="Checkout-section" id="Checkoutsection">
+        <h2>Checkout</h2>
+        <div class="payment-form">
+    <div class="mb-3">
+        <label for="cardNumber" class="form-label">Card Number</label>
+        <input type="text" id="cardNumber" class="form-control"
+               placeholder="Enter your card number">
+    </div>
+
+    <div class="mb-3">
+        <label for="expiryDate" class="form-label">Expiry Date</label>
+        <input type="month" id="expiryDate" class="form-control">
+    </div>
+
+    <button type="button" id="placeOrderBtn">Place Order</button>
+</div>
+
+    </section>
+</main>
+</div>
+<script src="{% static 'js/Customer/Cart.js' %}"></script>
+    </body>
+</html>

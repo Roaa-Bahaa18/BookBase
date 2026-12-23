@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+   <meta charset = "UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>BookBase - Admin</title>
+        <link rel="icon" type="image/png" href="../../Images/logo.png?v=1">
+   <link rel="shortcut icon" type="image/png" href="../../Images/logo.png?v=1">
+   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+   <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+
+<body>
+  
+<nav class="navbar px-4 py-3">
+    <a class="navbar-brand">
+        <span style="color:#E6D5B8;">&lt;</span><span class="logo-code">BookBase</span><span style="color:#E6D5B8;">/&gt;</span>
+         </a> 
+           
+</nav>
+   <div class="hero">
+        <div class="floating-words" aria-hidden="true">
+            <span class="floating-word" style="left:2%; top:100%; font-size:1.1rem; animation-duration:18s; animation-delay:0s;">BookBase</span>
+            <span class="floating-word" style="left:10%; top:100%; font-size:0.8rem; animation-duration:21s; animation-delay:5s;">📖</span>
+            <span class="floating-word" style="left:18%; top:100%; font-size:1.3rem; animation-duration:16s; animation-delay:2s;">BookBase</span>
+            <span class="floating-word" style="left:26%; top:100%; font-size:0.9rem; animation-duration:24s; animation-delay:9s;">📚</span>
+            <span class="floating-word" style="left:34%; top:100%; font-size:1rem; animation-duration:19s; animation-delay:4s;">BookBase</span>
+            <span class="floating-word" style="left:42%; top:100%; font-size:1.4rem; animation-duration:15s; animation-delay:11s;">📖</span>
+            <span class="floating-word" style="left:50%; top:100%; font-size:0.85rem; animation-duration:26s; animation-delay:1s;">BookBase</span>
+            <span class="floating-word" style="left:58%; top:100%; font-size:1.2rem; animation-duration:17s; animation-delay:7s;">📚</span>
+            <span class="floating-word" style="left:66%; top:100%; font-size:0.95rem; animation-duration:20s; animation-delay:3s;">BookBase</span>
+            <span class="floating-word" style="left:74%; top:100%; font-size:1.1rem; animation-duration:23s; animation-delay:12s;">BookBase</span>
+            <span class="floating-word" style="left:81%; top:100%; font-size:0.9rem; animation-duration:18s; animation-delay:6s;">📖</span>
+            <span class="floating-word" style="left:88%; top:100%; font-size:1.3rem; animation-duration:22s; animation-delay:8s;">BookBase</span>
+            <span class="floating-word" style="left:6%; top:100%; font-size:1rem; animation-duration:20s; animation-delay:10s;">📚</span>
+            <span class="floating-word" style="left:46%; top:100%; font-size:0.85rem; animation-duration:25s; animation-delay:13s;">BookBase</span>
+            <span class="floating-word" style="left:62%; top:100%; font-size:1.15rem; animation-duration:16s; animation-delay:14s;">📖</span>
+            <span class="floating-word" style="left:94%; top:100%; font-size:0.9rem; animation-duration:19s; animation-delay:15s;">BookBase</span>
+        </div>
+ <div class="admin-layout">
+
+    <aside class="admin-sidebar">
+        <h3>Admin Account</h3>
+
+
+<a href="#dashboard" class="admin-link">
+    <span>Dashboard</span>
+</a>
+
+<a href="#manageBooks" class="admin-link">
+    <span>Manage Books</span>
+</a>
+
+<a href="#publisherOrders" class="admin-link">
+    <span>Publisher Orders</span>
+</a>
+
+<a href="#reports" class="admin-link">
+    <span>Reports</span>
+</a>
+<a href="#customersInformation" class="admin-link">
+    <span>Customers Information</span>
+</a>
+<a href="../Auth/Login.html" class="admin-link" id="logoutBtn">
+    <i class="bi bi-box-arrow-right"></i>
+    <span>Logout</span>
+</a>     
+    </aside>
+    <main class="admin-content">
+<div class="admin-section" id="dashboard">
+    <h2>Dashboard Overview</h2>
+    <p>BookBase administration panel.</p>
+<div class="dashboard-cards">
+    <div class="dashboard-card">
+        <div class="card-icon">
+            <i class="fa-solid fa-book"></i>
+        </div>
+        <div class="card-info">
+            <h3>Total Books</h3>
+            <p id="totalBooks">0</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon">
+            <i class="fa-solid fa-users"></i>
+        </div>
+        <div class="card-info">
+            <h3>Total customers</h3>
+            <p id="totalCustomers">0</p>
+        </div>
+</div>
+<div class="dashboard-card">
+        <div class="card-icon">
+            <i class="fa-solid fa-box"></i>
+        </div>
+        <div class="card-info">
+            <h3>Pending Publisher Orders</h3>
+            <p id="pendingOrders">0</p>
+        </div>
+    </div>
+<div class="dashboard-card">
+        <div class="card-icon">
+            <i class="fa-solid fa-chart-line"></i>
+    </div>
+    <div class="card-info">
+            <h3>Total Sales</h3>
+            <p id="totalSales">0</p>
+        </div>
+</div>
+    </div>
+</div>
+    <div class="recent-activity">
+        <h3>Recent Activity</h3>
+        <p>BookBase latest activities.</p>
+        <div class="activity-list" id="activityList">
+            <div class="activity-item">
+                 <i class="fa-solid fa-book"></i>
+                 <p>New Book added</p>
+            </div>
+        </div>
+    </div>
+    <div class="admin-section" id="manageBooks">
+    <h2>Manage Books</h2>
+    <p>View, search, add, and update bookstore books.</p>
+    <input 
+    type="text"
+    id="bookSearch"
+    placeholder="Search by title, author, ISBN, Category, or publisher...."
+    class="form-control">
+    <div class="manage-books-actions">
+    <button type="button" class="add-books"  id = "addBookBtn">
+                <i class="fa-solid fa-plus"></i>
+                Add New Book
+                </button>
+    </div>
+    <div class="books-table-container" id="booksTableContainer">
+        <table class="books-table">
+    <thead>
+        <tr>
+            <th>ISBN</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Publisher</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="booksTableBody">
+    </tbody>
+</table>
+    </div>
+  <div class="add-book-form" id="addBookForm">
+    <h3>Add a New Book</h3>
+    <form id="bookForm">
+<div class="form-group">
+    <label for="bookISBN">ISBN</label>
+    <input
+        type="text"
+        id="bookISBN"
+        name="isbn"
+        placeholder="Enter book ISBN"
+        required>
+        </div>
+        <div class="form-group">
+    <label for="bookTitle">Book Title</label>
+    <input
+        type="text"
+        id="bookTitle"
+        name="title"
+        placeholder="Enter book title"
+        required>
+        </div>
+        <div class="form-group">
+    <label for="bookAuthor">Author</label>
+    <input
+        type="text"
+        id="bookAuthor"
+        name="author"
+        placeholder="Enter author name"
+        required>
+        </div>
+        <div class="form-group">
+    <label for="bookPublisher">Publisher</label>
+    <input
+        type="text"
+        id="bookPublisher"
+        name="publisher"
+        placeholder="Enter publisher name"
+        required>
+        </div>
+        <div class="form-group">
+    <label for="publicationYear">Publication Year</label>
+    <input
+        type="number"
+        id="publicationYear"
+        name="publicationYear"
+        placeholder="Enter publication year"
+        min="1"
+        required></div>
+        <div class="form-group">
+    <label for="bookCategory">Category</label>
+    <select id="bookCategory" name="category" required>
+        <option value="">Select a category</option>
+        <option value="Science">Science</option>
+        <option value="Art">Art</option>
+        <option value="Religion">Religion</option>
+        <option value="History">History</option>
+        <option value="Geography">Geography</option>
+    </select>
+        </div>
+    <div class="form-group">
+    <label for="bookPrice">Selling Price</label>
+    <input
+        type="number"
+        id="bookPrice"
+        name="price"
+        placeholder="Enter selling price"
+        min="0.01"
+        step="0.01"
+        required>
+    </div>
+        <div class="form-group">
+    <label for="bookStock">Stock Quantity</label>
+    <input
+        type="number"
+        id="bookStock"
+        name="stock"
+        placeholder="Enter available quantity"
+        min="0"
+        step="1"
+        required>
+        </div>
+        <div class="form-group">
+    <label for="stockThreshold">Stock Threshold</label>
+    <input
+        type="number"
+        id="stockThreshold"
+        name="stockThreshold"
+        placeholder="Enter minimum stock threshold"
+        min="0"
+        step="1"
+        required>
+        </div>
+        <button type="submit" id="saveBookBtn">
+    <i class="fa-solid fa-plus"></i>
+    Add Book
+</button>
+<button type="button" id="cancelBookBtn">
+    <i class="fa-solid fa-xmark"></i>
+    Cancel
+</button>
+
+</form>
+
+</div>  
+</div>
+<div class="admin-section" id="publisherOrders">
+    <h2>Publisher Orders</h2>
+    <div class="orders-filter">
+    <label for="orderStatus">Filter by Status:</label>
+    <select id="orderStatus">
+        <option value="all">All Orders</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+    </select>
+</div>
+   <div class="publisher-orders-table-container">
+    <table class="publisher-orders-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Book Title</th>
+                <th>ISBN</th>
+                <th>Publisher</th>
+                <th>Quantity</th>
+                <th>Order Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="publisherOrdersTableBody">
+        </tbody>
+    </table>
+</div>
+</div>
+<div class="admin-section" id="reports">
+    <h2>Reports</h2>
+<div class="report-card" id="salesReport">
+    <h3>Sales Report</h3>
+    <p>View total sales within a selected date range.</p>
+    <div class="report-filters">
+    <div class="form-group">
+        <label for="salesStartDate">Start Date</label>
+        <input
+            type="date"
+            id="salesStartDate"
+            name="startDate"
+            required>
+    </div>
+
+    <div class="form-group">
+        <label for="salesEndDate">End Date</label>
+        <input
+            type="date"
+            id="salesEndDate"
+            name="endDate"
+            required>
+    </div>
+    <button type="button" id="generateSalesReportBtn">
+    <i class="fa-solid fa-chart-line"></i>
+    Generate Report
+</button>
+<div class="report-result" id="salesReportResult">
+    <h4>Total Sales</h4>
+    <p id="totalSalesAmount">0.00</p>
+</div>
+</div>
+</div>
+<div class="report-card" id="topCustomersReport">
+    <h3>Top 5 Customers</h3>
+    <p>View the top five customers from the last three months.</p>
+    <div class="report-table-container">
+    <table class="report-table">
+        <thead>
+            <tr>
+                <th>Customer Name</th>
+                <th>Email</th>
+                <th>Total Orders</th>
+                <th>Total Amount Spent</th>
+            </tr>
+        </thead>
+        <tbody id="topCustomersTableBody">
+        </tbody>
+    </table>
+</div>
+</div>
+<div class="report-card" id="topBooksReport">
+    <h3>Top 3 Selling Books by Category</h3>
+    <p>View the three best-selling books in a selected category.</p>
+    <div class="form-group">
+    <label for="topBooksCategory">Select Category</label>
+    <select id="topBooksCategory" name="category">
+        <option value="">Select a category</option>
+        <option value="Science">Science</option>
+        <option value="Art">Art</option>
+        <option value="Religion">Religion</option>
+        <option value="History">History</option>
+        <option value="Geography">Geography</option>
+    </select>
+</div>
+<button type="button" id="generateTopBooksReportBtn">
+    <i class="fa-solid fa-chart-bar"></i>
+    Generate Report
+</button>
+<div class="report-table-container">
+    <table class="report-table">
+        <thead>
+            <tr>
+                <th>Book Title</th>
+                <th>Author</th>
+                <th>Units Sold</th>
+                <th>Total Sales</th>
+            </tr>
+        </thead>
+        <tbody id="topBooksTableBody">
+        </tbody>
+    </table>
+</div>
+</div>
+<div class="report-card" id="replenishmentCountReport">
+    <h3>Replenishment Orders Count</h3>
+    <p>View the total number of replenishment orders placed for a specific book.</p>
+    <div class="form-group">
+    <label for="replenishmentBookSelect">Select Book</label>
+    <select id="replenishmentBookSelect" name="book">
+        <option value="">Select a book</option>
+    </select>
+</div>
+<button type="button" id="generateReplenishmentCountBtn">
+    <i class="fa-solid fa-chart-bar"></i>
+    Generate Report
+</button>
+<div class="report-result" id="replenishmentCountResult">
+    <h4>Total Replenishment Orders</h4>
+    <p id="replenishmentOrderCount">0</p>
+</div>
+</div>
+<div class="report-card" id="pendingOrdersReport">
+    <h3>Pending Publisher Orders</h3>
+    <p>View all publisher replenishment orders that are still pending.</p>
+    <div class="report-table-container">
+    <table class="report-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Book Title</th>
+                <th>ISBN</th>
+                <th>Publisher</th>
+                <th>Quantity</th>
+                <th>Order Date</th>
+            </tr>
+        </thead>
+        <tbody id="pendingOrdersReportTableBody">
+        </tbody>
+    </table>
+</div>
+</div>
+</div>
+
+</div>
+<div class="admin-section" id="customersInformation">
+    <h2>Customers Information</h2>
+<input
+    type="text"
+    id="customerSearch"
+    placeholder="Search by customer name or email..."
+    class="form-control">
+    <div class="customers-table-container">
+    <table class="customers-table">
+        <thead>
+            <tr>
+                <th>Customer ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="customersTableBody">
+        </tbody>
+    </table>
+</div>
+</div>
+</main>
+
+</div>
+</div>
+<script src="{% static 'js/Admin/Admin.js' %}"></script>
+</body>
+</html>

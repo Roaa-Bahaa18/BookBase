@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+   <meta charset = "UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>BookBase - CustomerPage</title>
+        <link rel="icon" type="image/png" href="../../Images/logo.png?v=1">
+   <link rel="shortcut icon" type="image/png" href="../../Images/logo.png?v=1">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+<body>
+  
+<nav class="navbar px-4 py-3">
+    <a class="navbar-brand">
+        <span style="color:#E6D5B8;">&lt;</span><span class="logo-code">BookBase</span><span style="color:#E6D5B8;">/&gt;</span>
+         </a>
+         <ul  class="navbar-nav flex-row gap-5">
+            <li class = "nav-item">
+            <a class = "nav-link" href="#home"> Home</a>
+            </li>
+
+            <li class = "nav-item">
+            <a class = "nav-link" href="#shop">Shop</a>
+            </li>
+
+            <li class = "nav-item">
+            <a class = "nav-link" href="#categories">Categories</a>
+            </li>
+            <li class = "nav-item">
+            <a class = "nav-link" href="#about">About</a>
+            </li>
+        </ul>
+        <div class="nav-icons">
+        <a href="Cart.html">
+    <i class="bi bi-cart3"></i>
+</a>
+        <a href="Profile.html">
+    <i class="bi bi-person-circle"></i>
+</a>
+    </div>
+           </nav>
+   <div class="hero customer-hero" id="home">
+        <div class="floating-words" aria-hidden="true">
+            <span class="floating-word" style="left:2%; top:100%; font-size:1.1rem; animation-duration:18s; animation-delay:0s;">BookBase</span>
+            <span class="floating-word" style="left:10%; top:100%; font-size:0.8rem; animation-duration:21s; animation-delay:5s;">📖</span>
+            <span class="floating-word" style="left:18%; top:100%; font-size:1.3rem; animation-duration:16s; animation-delay:2s;">BookBase</span>
+            <span class="floating-word" style="left:26%; top:100%; font-size:0.9rem; animation-duration:24s; animation-delay:9s;">📚</span>
+            <span class="floating-word" style="left:34%; top:100%; font-size:1rem; animation-duration:19s; animation-delay:4s;">BookBase</span>
+            <span class="floating-word" style="left:42%; top:100%; font-size:1.4rem; animation-duration:15s; animation-delay:11s;">📖</span>
+            <span class="floating-word" style="left:50%; top:100%; font-size:0.85rem; animation-duration:26s; animation-delay:1s;">BookBase</span>
+            <span class="floating-word" style="left:58%; top:100%; font-size:1.2rem; animation-duration:17s; animation-delay:7s;">📚</span>
+            <span class="floating-word" style="left:66%; top:100%; font-size:0.95rem; animation-duration:20s; animation-delay:3s;">BookBase</span>
+            <span class="floating-word" style="left:74%; top:100%; font-size:1.1rem; animation-duration:23s; animation-delay:12s;">BookBase</span>
+            <span class="floating-word" style="left:81%; top:100%; font-size:0.9rem; animation-duration:18s; animation-delay:6s;">📖</span>
+            <span class="floating-word" style="left:88%; top:100%; font-size:1.3rem; animation-duration:22s; animation-delay:8s;">BookBase</span>
+            <span class="floating-word" style="left:6%; top:100%; font-size:1rem; animation-duration:20s; animation-delay:10s;">📚</span>
+            <span class="floating-word" style="left:46%; top:100%; font-size:0.85rem; animation-duration:25s; animation-delay:13s;">BookBase</span>
+            <span class="floating-word" style="left:62%; top:100%; font-size:1.15rem; animation-duration:16s; animation-delay:14s;">📖</span>
+            <span class="floating-word" style="left:94%; top:100%; font-size:0.9rem; animation-duration:19s; animation-delay:15s;">BookBase</span>
+        </div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Stories Worth Getting Lost In</h1>
+                <p>
+                        Cozy reads delivered right to your door. 
+                        Discover stories that inspire, adventures that take you 
+                        to new worlds, and characters that stay with you long 
+                        after the last page. Explore new releases, timeless classics, 
+                        and hidden gems waiting to become your next favorite book.
+                    
+                </p>
+                <a class="hero-btn" href = "#shop">Explore Books</a>
+            </div>
+            <div class="hero-image">
+    <img src="../../Images/1_fQ5jC_-gxxAEwQhLC2_GfQ.jpg" alt="Cozy bookstore">
+</div>
+
+        </div>
+   </div>
+        <section class="categories" id="categories">
+    <h2>SHOP BY CATEGORY</h2>
+    <p>Find the books that speak to you.</p>
+    <div class="category-list">
+        <a href="#booksContainer" class="category-item" data-category="Science">Science</a>
+        <a href="#booksContainer" class="category-item" data-category="Art">Art</a>
+        <a href="#booksContainer" class="category-item" data-category="Religion">Religion</a>
+        <a href="#booksContainer" class="category-item" data-category="History">History</a>
+        <a href="#booksContainer" class="category-item" data-category="Geography">Geography</a>
+    </div>
+</section>
+<section class="shop" id="shop">
+    <h2>Explore our Books</h2>
+    <p>Discover your next favorite read from our collection.</p>
+    <input 
+    type="text"
+    id="bookSearch"
+    placeholder="Search by title, author, ISBN, or publisher...."
+    class="form-control">
+<div class="books-container" id="booksContainer">
+</div>
+<p id="noBooksMessage" style="display: none;">
+    No books found. Try another search.
+</p>
+</section>
+    <section class="about" id="about">
+        <h2>About BookBase</h2>
+        <p>
+            At BookBase, we believe every book has a story worth discovering. 
+            Our goal is to make finding your next favorite read simple and enjoyable.
+            Every book opens a door to a new world, and BookBase is here to help you find that door. 
+            Whether you're looking for knowledge, inspiration, or an unforgettable adventure, your next great read is just around the corner. 
+            From timeless classics to exciting new releases, we're here to bring the world of books closer to you.
+        </p>
+    </section>
+<script src="{% static 'js/Customer/Customerpage.js' %}"></script>
+        </body>
+</html>
+
+
+        

@@ -19,13 +19,13 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser):
     last_login = None
 
-    userId = models.AutoField(primary_key=True)
-    username = models.CharField(max_length=100)
-    email = models.EmailField(unique=True)
-    password = models.CharField(max_length=256)
-    last_name = models.CharField(max_length=100)
-    first_name = models.CharField(max_length=100)
-    role = models.CharField(max_length=50)
+    userId = models.AutoField(primary_key=True,db_column='UserID')
+    username = models.CharField(max_length=100,db_column='Username')
+    email = models.EmailField(unique=True,db_column='Email')
+    password = models.CharField(max_length=256,db_column="PasswordHash")
+    last_name = models.CharField(max_length=100,db_column='FName')
+    first_name = models.CharField(max_length=100,db_column='LName')
+    role = models.CharField(max_length=50,default="Customer",db_column='Role')
 
     objects = UserManager()
 
@@ -33,7 +33,7 @@ class User(AbstractBaseUser):
     REQUIRED_FIELDS = ["username"]
 
     class Meta:
-        db_table = 'Users'
+        db_table = 'User'
         managed = False
 
     @property
@@ -52,12 +52,20 @@ class User(AbstractBaseUser):
 
 class Customer(models.Model):
     user = models.OneToOneField(User,primary_key=True, on_delete=models.CASCADE, db_column='UserID')
-    shipping_address = models.CharField(max_length=300)
-    phone_number = models.CharField(max_length=20)  ## added 
+    shipping_address = models.CharField(max_length=300,db_column='ShippingAddress')
 
     class Meta:
         db_table = 'Customer'
         managed = False
+
+class Customerphone(models.Model):
+    pk = models.CompositePrimaryKey('customer_id', 'phonenumber')
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, db_column='CustomerID')  # Field name made lowercase.
+    phonenumber = models.CharField(db_column='PhoneNumber', max_length=20)  # Field name made lowercase.
+
+    class Meta:
+        managed = False
+        db_table = 'customerphone'
 
 class Author(models.Model):
     AuthorId = models.AutoField(primary_key=True)
@@ -121,13 +129,45 @@ class Order(models.Model):
     OrderDate = models.DateTimeField()
     Status = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    OrderType = models.CharField(max_length=100)
-    CustomerId = models.ForeignKey(Customer, on_delete=models.CASCADE, db_column='CustomerID')
-    PublisherId = models.ForeignKey(Publisher, on_delete=models.CASCADE, db_column='PublisherID')
 
     class Meta:
         db_table = 'Orders'
         managed = False
+
+class PublisherOrder(models.Model):
+    OrderID = models.OneToOneField(
+        Order,
+        on_delete=models.CASCADE,
+        primary_key=True,
+        db_column="OrderID"
+    )
+    OrderDate = models.DateTimeField()
+    Price = models.DecimalField(max_digits=10, decimal_places=2)
+
+    Status = models.CharField(max_length=50)
+
+    PublisherID = models.ForeignKey(
+        "Publisher",
+        on_delete=models.CASCADE,
+        db_column="PublisherID"
+    )
+    class Meta:
+        db_table = 'PublisherOrder'
+
+class CustomerOrder(models.Model):
+    OrderID = models.OneToOneField(
+        Order,
+        on_delete=models.CASCADE,
+        primary_key=True,
+        db_column="OrderID"
+    )
+    OrderDate = models.DateTimeField()
+    Price = models.DecimalField(max_digits=10, decimal_places=2)
+    Status = models.CharField(max_length=50)
+    CustomerID = models.ForeignKey("Customer", on_delete=models.CASCADE, db_column="CustomerID")
+
+    class Meta:
+        db_table = 'CustomerOrder'
 
 class OrderItem(models.Model):
     pk = models.CompositePrimaryKey("order_id","book_id")
@@ -137,4 +177,40 @@ class OrderItem(models.Model):
 
     class Meta:
         db_table = 'OrderItem'
+        managed = False
+
+class ShoppingCart(models.Model):
+    CartID = models.AutoField(primary_key=True)
+    NoOfItems = models.IntegerField(default=0)
+
+    customer = models.OneToOneField(
+        Customer,
+        on_delete=models.DO_NOTHING,
+        db_column='CustomerID',
+        related_name='shopping_cart'
+    )
+
+    class Meta:
+        db_table = 'ShoppingCart'
+        managed = False
+
+class CartItem(models.Model):
+    pk = models.CompositePrimaryKey('cart_id', 'book_id')
+
+    cart = models.ForeignKey(
+        ShoppingCart,
+        on_delete=models.DO_NOTHING,
+        db_column='CartID'
+    )
+
+    book = models.ForeignKey(
+        Book,
+        on_delete=models.DO_NOTHING,
+        db_column='ISBN'
+    )
+
+    quantity = models.IntegerField()
+
+    class Meta:
+        db_table = 'cartitem'
         managed = False
