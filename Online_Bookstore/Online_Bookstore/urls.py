@@ -51,6 +51,7 @@ urlpatterns = [
     path('cart/clear/', acc_views.clear_cart, name='clear_cart'),
     path('cart/checkout/', acc_views.checkout, name='checkout'),
     path('orders/history/', acc_views.view_past_orders, name='view_past_orders'),
+    path('customer/get_profile/',acc_views.get_profile, name='get_profile'),
     path('customer/books/search/', acc_views.customer_search_books, name='customer_search_books'),
 
 ]

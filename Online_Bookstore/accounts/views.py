@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 import json
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -35,7 +35,21 @@ def customer_only(view_func):
         return view_func(request, *args, **kwargs)
     return wrapper
 
+@customer_only
+def get_profile(request):
+    user = request.user
+    customer = get_object_or_404(Customer, userId = user.userId)
 
+    return JsonResponse({
+        'id': customer.userId,
+        'username': customer.username,
+        'email': customer.email,
+        'first_name': customer.first_name,
+        'last_name': customer.last_name,
+        'role': customer.role,
+        'phone': customer.phone_number,
+        'address' : customer.shipping_address
+    })
 
 
 
