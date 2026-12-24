@@ -1,5 +1,5 @@
 
-const API = 'http://127.0.0.1:8000/';
+const API = 'http://127.0.0.1:8000';
 
 //CSRF Token from the browsers cookie so javascript can send request
 function getCookie(name) {
@@ -68,8 +68,8 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
                 'X-CSRFToken': getCookie('csrftoken')
             },
             body: JSON.stringify({
-                Email: email,
-                Password: password
+                email: email,
+                password: password
             })
         });
 
@@ -87,7 +87,7 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
         if (data.role === 'Admin') {
             window.location.href = '../Admin/AdminPage.html';
         } else if (data.role === 'Customer') {
-            window.location.href = '../Customer/CustomerPage.html';
+            window.location.href = '/customer-page/';
         } else {
             errorMsg.textContent = 'Invalid role.';
             errorMsg.style.display = 'block';

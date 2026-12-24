@@ -94,7 +94,7 @@ class Book(models.Model):
     publisher = models.ForeignKey(Publisher, on_delete=models.CASCADE, db_column='PublisherID')
 
     class Meta:
-        db_table = 'Books'
+        db_table = 'book'
         managed = False
 
 class WritesBook(models.Model):
@@ -131,7 +131,7 @@ class Order(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)
 
     class Meta:
-        db_table = 'Orders'
+        db_table = 'order'
         managed = False
 
 class PublisherOrder(models.Model):

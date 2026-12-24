@@ -123,9 +123,9 @@ document.getElementById('resetBtn').addEventListener('click', async () => {
                 'X-CSRFToken': getCookie('csrftoken')
             },
             body: JSON.stringify({
-                Email: email,
-                Password: password,
-                ConfirmPassword: confirmPassword
+                email: email,
+                password: password,
+                confirmPassword: confirmPassword
             })
         });
 

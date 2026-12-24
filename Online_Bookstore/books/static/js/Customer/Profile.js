@@ -23,7 +23,7 @@ function getCookie(name) {
 
 async function displayProfile(){
     try{
-    const response = await fetch(`${API}/profile/`, {
+    const response = await fetch(`${API}/customer/get_profile/`, {
             method: 'GET',
             credentials: 'include'
         });

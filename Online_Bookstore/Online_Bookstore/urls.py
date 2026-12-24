@@ -54,5 +54,8 @@ urlpatterns = [
     path('orders/history/', views.view_past_orders, name='view_past_orders'),
     path('customer/get_profile/',views.get_profile, name='get_profile'),
     path('customer/books/search/', views.customer_search_books, name='customer_search_books'),
-
+    path('login/', views.hrefLogin, name='hreflogin'),
+    path('customer-page/', views.customer_page, name='customer_page'),
+    path('cart-page/', views.cart_page, name='cart_page'),
+    path('profile-page/', views.profile_page, name='profile_page'),
 ]

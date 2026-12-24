@@ -29,7 +29,7 @@ from django.utils import timezone
 from datetime import datetime
 from collections import defaultdict
 from django.contrib.auth import logout, update_session_auth_hash
-from torch.ao.nn.quantized.functional import threshold
+#from torch.ao.nn.quantized.functional import threshold
 # Create your views here.
 
 from django.shortcuts import render
@@ -38,9 +38,15 @@ from django.http import JsonResponse
 
 def home(request):
     return render(request, 'Auth/Login.html')
+def cart_page(request):
+    return render(request, 'Customer/Cart.html')
+def profile_page(request):
+    return render(request, 'Customer/Profile.html')
 @ensure_csrf_cookie
 def hrefregister(request):
     return render(request, 'Auth/Register.html')
+def hrefLogin(request):
+    return render(request, 'Auth/Login.html')
 def hrefforgotpassword(request):
     return render(request, 'Auth/ForgotPassword.html')
 def admin_only(view_func):
@@ -53,10 +59,14 @@ def admin_only(view_func):
         return view_func(request, *args, **kwargs)
     return wrapper
 
-
+def customer_page(request):
+    return render(request, 'Customer/Customerpage.html')
 @csrf_exempt
 def login_user(request):
     data = json.loads(request.body)
+    print("LOGIN DATA:", data)
+    print("EMAIL:", data.get("email"))
+    print("PASSWORD RECEIVED:", bool(data.get("password")))
     user = authenticate(request, username=data.get("email"), password=data.get("password"))
     if user is None:
         return JsonResponse({"error": "Invalid email or password"}, status=401)
@@ -264,16 +274,16 @@ def customer_only(view_func):
 @customer_only
 def get_profile(request):
     user = request.user
-    customer = get_object_or_404(Customer, userId=user.userId)
+    customer = get_object_or_404(Customer, user=user)
 
     return JsonResponse({
-        'id': customer.userId,
-        'username': customer.username,
-        'email': customer.email,
-        'first_name': customer.first_name,
-        'last_name': customer.last_name,
-        'role': customer.role,
-        'phone': customer.phone_number,
+        'id': user.userId,
+        'username': user.username,
+        'email': user.email,
+        'first_name': user.first_name,
+        'last_name': user.last_name,
+        'role': user.role,
+        'phone': list(Customerphone.objects.filter(customer=customer).values_list('phonenumber',flat=True)),
         'address': customer.shipping_address
     })
 
@@ -329,6 +339,8 @@ def register(request):
     try:
         with transaction.atomic():
 
+            print("BEFORE USER")
+
             user = User.objects.create_user(
                 email=email,
                 username=username,
@@ -337,17 +349,21 @@ def register(request):
                 last_name=last_name,
                 role="Customer"
             )
-            customer = Customer.objects.create(
-                user=user,
-                shipping_address=shipping_address
-            )
+            print("USER CREATED:", user.userId)
+            customer = Customer.objects.get(user=user) 
+            customer.shipping_address = shipping_address
+            customer.save()
+
+            print("CUSTOMER CREATED:", customer.user_id)
             Customerphone.objects.create(
                 customer=customer,
                 phonenumber=phone_number
             )
-    except IntegrityError:
+            print("PHONE CREATED")
+    except IntegrityError as e:
+        print("REGISTRATION DATABASE ERROR:", e)
         return JsonResponse({
-            "error": "Could not create account. Username or email may already exist."
+            "error": str(e)
         }, status=400)
 
     return JsonResponse({

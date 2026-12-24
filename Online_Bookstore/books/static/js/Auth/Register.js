@@ -1,4 +1,4 @@
-const API = 'http://127.0.0.1:8000/';
+const API = 'http://127.0.0.1:8000';
 
 //CSRF Token from the browsers cookie so javascript can send request
 function getCookie(name) {
@@ -143,7 +143,7 @@ document.getElementById('registerBtn').addEventListener('click', async () => {
             successMsg.textContent = data.message || 'Account created successfully!';
             successMsg.style.display = 'block';
 
-            window.location.href = '../Auth/Login.html';
+            window.location.href = '/login/';
         } else {
             errorMsg.textContent = data.message || 'Registration failed.';
             errorMsg.style.display = 'block';
