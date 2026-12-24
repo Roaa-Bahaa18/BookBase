@@ -121,7 +121,7 @@ class Order(models.Model):
     OrderDate = models.DateField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
     OrderType = models.CharField(max_length=20)
-    
+
     class Meta:
         db_table = 'order'
         managed = False
@@ -133,10 +133,10 @@ class PublisherOrder(models.Model):
         primary_key=True,
         db_column="OrderID"
     )
-    OrderDate = models.DateField()
-    Price = models.DecimalField(max_digits=10, decimal_places=2)
+    OrderDate = models.DateField(db_column='OrderDate')
+    Price = models.DecimalField(max_digits=10, decimal_places=2,db_column='Price')
 
-    Status = models.CharField(max_length=50)
+    Status = models.CharField(max_length=50,db_column='Status')
 
     PublisherID = models.ForeignKey(
         "Publisher",
@@ -144,7 +144,8 @@ class PublisherOrder(models.Model):
         db_column="PublisherID"
     )
     class Meta:
-        db_table = 'PublisherOrder'
+        managed = False
+        db_table = 'publisherorder'
 
 class CustomerOrder(models.Model):
     OrderID = models.OneToOneField(
@@ -153,23 +154,24 @@ class CustomerOrder(models.Model):
         primary_key=True,
         db_column="OrderID"
     )
-    OrderDate = models.DateField()
-    Price = models.DecimalField(max_digits=10, decimal_places=2)
-    Status = models.CharField(max_length=50)
+    OrderDate = models.DateField(db_column='OrderDate')
+    Price = models.DecimalField(max_digits=10, decimal_places=2,db_column='Price')
+    Status = models.CharField(max_length=50,db_column='Status')
     CustomerID = models.ForeignKey("Customer", on_delete=models.CASCADE, db_column="CustomerID")
 
     class Meta:
-        db_table = 'CustomerOrder'
+        managed = False
+        db_table = 'customerorder'
 
 class OrderItem(models.Model):
     pk = models.CompositePrimaryKey("order_id","book_id")
     order = models.ForeignKey(Order, on_delete=models.CASCADE, db_column='OrderID')
     book = models.ForeignKey(Book, on_delete=models.CASCADE, db_column='ISBN')
-    quantity = models.IntegerField()
+    quantity = models.IntegerField(db_column='Quantity')
 
     class Meta:
-        db_table = 'OrderItem'
         managed = False
+        db_table = 'orderitem'
 
 class ShoppingCart(models.Model):
     CartID = models.AutoField(primary_key=True)

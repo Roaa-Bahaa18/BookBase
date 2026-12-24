@@ -20,6 +20,25 @@ function getCookie(name) {
 
     return cookieValue;
 }
+async function getCounts(){
+    try{
+        const response = await fetch(`${API}/books/getcount/`,{
+        credentials: 'include'});
+        const data = await response.json();
+        if(!response.ok){
+            throw new Error('Could not load books');
+        }
+        document.getElementById('totalBooks').textContent = data.books;
+        document.getElementById('totalCustomers').textContent = data.customers;
+        document.getElementById('pendingOrders').textContent = data.pending_orders;
+        document.getElementById('totalSales').textContent = data.total_sales;
+    }
+    catch(error){
+        console.error(error);
+        alert('Could not fetch statistics');
+    }
+}
+
 async function loadBooks(){
     try{
         const response = await fetch(`${API}/books/getbooks/`,{
@@ -252,11 +271,13 @@ document.getElementById('generateTopCustomersReportBtn').addEventListener('click
 
 document.getElementById('generateTopBooksReportBtn').addEventListener('click', async () => {
     const category = document.getElementById('topBooksCategory').value;
-
     try {
         const response = await fetch(
-            `${API}/books/top_3_selling_books/?category=${encodeURIComponent(category)}`,
-            { credentials: 'include' }
+               `${API}/books/top_3_selling_books/?category=${encodeURIComponent(category)}`,
+            {
+                method: 'GET',
+                credentials: 'include'
+            }
         );
 
         const data = await response.json();
@@ -274,7 +295,7 @@ document.getElementById('generateTopBooksReportBtn').addEventListener('click', a
 
             row.innerHTML = `
                 <td>${book.Title}</td>
-                <td>${book.Author}</td>
+                <td>${book.authors.join(", ")}</td>
                 <td>${book.total_sold}</td>
                 <td>${book.total_sales}</td>
             `;
@@ -321,3 +342,4 @@ document.getElementById('customerSearch').addEventListener('input', event => {
     });
 });
 loadBooks();
+getCounts();

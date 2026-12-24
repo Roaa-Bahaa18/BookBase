@@ -5,7 +5,7 @@ from functools import wraps
 from django.contrib.auth import authenticate, login
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.db import transaction
-from django.db.models import Sum, F, DecimalField, Q, Count
+from django.db.models import Sum, F, DecimalField, Q, Count, ExpressionWrapper
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -93,6 +93,34 @@ def structdata(books):
             ]
         })
     return books_data
+
+def get_count(request):
+    books = Book.objects.count()
+    customer = Customer.objects.count()
+    pending = PublisherOrder.objects.filter(Status="Pending").count()
+    sales = CustomerOrder.objects.filter(
+        Status="Confirmed",
+    )
+    total_price = OrderItem.objects.filter(
+        order__customerorder__in=sales
+    ).aggregate(
+        total=Coalesce(
+            Sum(
+                F("quantity") * F("book__price"),
+                output_field=DecimalField(max_digits=12, decimal_places=2)
+            ),
+            0,
+            output_field=DecimalField(max_digits=12, decimal_places=2)
+        )
+    )["total"]
+    return JsonResponse({
+        "books": books,
+        "customers": customer,
+        "pending_orders": pending,
+        "total_sales": str(total_price)
+    })
+
+
 #Search functionalities
 def get_books(request):
     books = Book.objects.select_related('publisher').prefetch_related(
@@ -101,12 +129,12 @@ def get_books(request):
     books_data = structdata(books)
     return JsonResponse({'books': books_data})
 
-def get_book_by_isbn(request,book_id):
+def get_book_by_isbn(request,isbn):
     book = get_object_or_404(
         Book.objects.select_related('publisher').prefetch_related(
             'writesbook_set__author'
         ),
-        pk=book_id
+        pk=isbn
     )
     book_data = structdata(book)
     return JsonResponse({'book': book_data})
@@ -214,17 +242,36 @@ def confirm_order(request,order_id):
     order.Status = "Confirmed"
     order.save()
     return JsonResponse({"success": True, "message": "Order confirmed"})
+
 @csrf_exempt
 @admin_only
 def total_sales(request):
     start_date = parse_date(request.GET.get("start_date"))
     end_date = parse_date(request.GET.get("end_date"))
+    if not start_date or not end_date:
+        return JsonResponse({"error": "Invalid dates"}, status=400)
     sales = CustomerOrder.objects.filter(
         Status="Confirmed",
         OrderDate__date__range=(start_date, end_date)
     )
-    total_books = sales.aggregate(total=Coalesce(Sum("OrderItem__Quantity"), 0))["total"]
-    total_price = sales.aggregate(total=Coalesce(Sum(F("OrderItem__Quantity") * F("OrderItem__ISBN__Price"),output_field=DecimalField()),0))["total"]
+    total_books = OrderItem.objects.filter(
+        order__customerorder__in=sales
+    ).aggregate(
+        total=Coalesce(Sum("quantity"), 0)
+    )["total"]
+
+    total_price = OrderItem.objects.filter(
+        order__customerorder__in=sales
+    ).aggregate(
+        total=Coalesce(
+            Sum(
+                F("quantity") * F("book__price"),
+                output_field=DecimalField(max_digits=12, decimal_places=2)
+            ),
+            0,
+            output_field=DecimalField(max_digits=12, decimal_places=2)
+        )
+    )["total"]
 
     return JsonResponse({
         "total_books_sold": total_books,
@@ -254,16 +301,37 @@ def top_5_customers(request):
 @admin_only
 def top_3_selling_books(request):
     category = request.GET.get("category")
-    books = Book.objects.filter(category=category).annotate(total=Sum("OrderItem__Quantity",filter=Q(
-                OrderItem__OrderID__OrderType="Customer",
-                OrderItem__OrderID__Status="Confirmed"
-            ))).filter(total__gt=0).order_by('-total')[:3]
+    books = Book.objects.filter(category=category).annotate(
+        total_sold=Sum(
+            "orderitem__quantity",
+            filter=Q(
+                orderitem__order__customerorder__Status="Confirmed"
+            )
+        ),
+    total_sales = Sum(
+        ExpressionWrapper(
+            F("orderitem__quantity") * F("price"),
+            output_field=DecimalField(max_digits=12, decimal_places=2)
+        ),
+        filter=Q(
+            orderitem__order__customerorder__Status="Confirmed"
+        )
+    )
+    ).filter(
+        total_sold__gt=0
+    ).order_by('-total_sales').prefetch_related(
+        'writesbook_set__author')[:3]
 
     data = [
         {
             "ISBN": book.ISBN,
-            "Title": book.Title,
-            "total_sold": book.total_sold
+            "Title": book.title,
+            "total_sold": book.total_sold,
+            "total_sales": book.total_sales,
+            "authors": [
+                wb.author.first_name + " " + wb.author.last_name
+                for wb in book.writesbook_set.all()
+            ]
         }
         for book in books
     ]

@@ -24,7 +24,7 @@ urlpatterns = [
     path('forgotpass/',views.hrefforgotpassword, name='hrefforgotpassword'),
     path('admin-page/',views.admin_page, name='admin_page'),
     path('books/getbooks/', views.get_books, name='get_books'),
-    path('books/<str:isbn>/', views.get_book_by_isbn, name='get_book_by_isbn'),
+    path('books/getcount/',views.get_count,name='get_count'),
     path('books/search/title/', views.get_book_by_title,name='get_books_by_title'),
     path('books/search/category/', views.get_book_by_category,name='get_books_by_category'),
     path('books/search/author/', views.get_book_by_author,name='get_books_by_author'),
@@ -39,6 +39,7 @@ urlpatterns = [
     path('books/top_3_selling_books/',views.top_3_selling_books,name='top_3_selling_books'),
     path('books/total_num_of_orders/<str:isbn>/',views.total_num_of_orders,name='total_num_of_orders'),
     path('books/pending_orders',views.pending_orders,name='pending_orders'),
+    path('books/<str:isbn>/', views.get_book_by_isbn, name='get_book_by_isbn'),
 
 
     path('auth/register/', views.register, name='register'),
