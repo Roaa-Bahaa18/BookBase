@@ -53,44 +53,36 @@ class User(AbstractBaseUser):
 class Customer(models.Model):
     user = models.OneToOneField(User,primary_key=True, on_delete=models.CASCADE, db_column='UserID')
     shipping_address = models.CharField(max_length=300,db_column='ShippingAddress')
+    phonenumber = models.CharField(db_column='PhoneNumber', max_length=20)
 
     class Meta:
         db_table = 'Customer'
         managed = False
 
-class Customerphone(models.Model):
-    pk = models.CompositePrimaryKey('customer_id', 'phonenumber')
-    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, db_column='CustomerID')  # Field name made lowercase.
-    phonenumber = models.CharField(db_column='PhoneNumber', max_length=20)  # Field name made lowercase.
-
-    class Meta:
-        managed = False
-        db_table = 'customerphone'
-
 class Author(models.Model):
-    AuthorId = models.AutoField(primary_key=True)
-    first_name = models.CharField(max_length=100)
-    last_name = models.CharField(max_length=100)
+    AuthorId = models.AutoField(primary_key=True,db_column='AuthorID')
+    first_name = models.CharField(max_length=100,db_column='FName')
+    last_name = models.CharField(max_length=100,db_column='LName')
 
     class Meta:
-        db_table = 'Authors'
+        db_table = 'author'
         managed = False
 
 class Publisher(models.Model):
-    PublisherId = models.AutoField(primary_key=True)
-    name = models.CharField(max_length=100)
+    PublisherId = models.AutoField(primary_key=True,db_column='PublisherID')
+    name = models.CharField(max_length=100,db_column='Name')
     class Meta:
-        db_table = 'Publishers'
+        db_table = 'publisher'
         managed = False
 
 class Book(models.Model):
-    ISBN = models.AutoField(primary_key=True)
-    title = models.CharField(max_length=100)
-    category = models.CharField(max_length=100)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    publication_year = models.IntegerField()
-    Stock = models.IntegerField()
-    stock_threshold = models.IntegerField()
+    ISBN = models.AutoField(primary_key=True,db_column='ISBN')
+    title = models.CharField(max_length=100,db_column='Title')
+    category = models.CharField(max_length=100,db_column='Category')
+    price = models.DecimalField(max_digits=10, decimal_places=2,db_column='Price')
+    publication_year = models.IntegerField(db_column="PublicationYear")
+    Stock = models.IntegerField(db_column='Stock')
+    stock_threshold = models.IntegerField(db_column='StockThreshold')
     publisher = models.ForeignKey(Publisher, on_delete=models.CASCADE, db_column='PublisherID')
 
     class Meta:
@@ -103,25 +95,25 @@ class WritesBook(models.Model):
     book = models.ForeignKey(Book, on_delete=models.CASCADE, db_column='ISBN')
 
     class Meta:
-        db_table = 'Writes_book'
+        db_table = 'writes_book'
         managed = False
 
 class PublisherAddress(models.Model):
     pk = models.CompositePrimaryKey("publisher_id","Address")
     publisher = models.ForeignKey(Publisher, on_delete=models.CASCADE, db_column='PublisherID')
-    Address = models.CharField(max_length=300)
+    Address = models.CharField(max_length=300,db_column='Address')
 
     class Meta:
-        db_table = 'PublisherAddress'
+        db_table = 'publisheraddress'
         managed = False
 
 class PublisherPhone(models.Model):
     pk = models.CompositePrimaryKey("publisher_id","Phone")
     publisher = models.ForeignKey(Publisher, on_delete=models.CASCADE, db_column='PublisherID')
-    Phone = models.CharField(max_length=13)
+    Phone = models.CharField(max_length=13,db_column='PhoneNumber')
 
     class Meta:
-        db_table = 'PublisherPhone'
+        db_table = 'publisherphone'
         managed = False
 
 class Order(models.Model):

@@ -1,4 +1,3 @@
-
 const API = 'http://127.0.0.1:8000';
 
 //CSRF Token from the browsers cookie so javascript can send request
@@ -23,25 +22,27 @@ function getCookie(name) {
 }
 async function loadBooks(){
     try{
-        const response = await fetch(`${API}/books/`,{
+        const response = await fetch(`${API}/books/getbooks/`,{
             credentials: 'include'
         });
-        const books = await response.json();
+        const data = await response.json();
+        const books = data.books;
         if(!response.ok){
             throw new Error('Could not load books');
         }
         const table = document.getElementById('booksTableBody');
         //clear any existing data
         table.innerHTML= '';
-         books.forEach(book => {
+        books.forEach(book => {
             const row = document.createElement('tr');
             row.innerHTML = `
             <td>${book.ISBN}</td>
-            <td>${book.Title}</td>
-            <td>${book.Author}</td>
-            <td>${book.Publisher}</td>
+            <td>${book.title}</td>
+            <td>${book.authors.join(", ")}</td>
+            <td>${book.publisher}</td>
             <td>${book.category}</td>
             <td>${book.quantity}</td>
+            <td>${book.publication_year}</td>
             <td>
             <button class="editBookBtn" data.isbn="${book.ISBN}">
                 Edit Stock

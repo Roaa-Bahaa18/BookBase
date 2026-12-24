@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.csrf import csrf_exempt
 
-from .models import Book, WritesBook, Customer, Order, OrderItem, PublisherOrder, CustomerOrder, User, ShoppingCart, WritesBook, CartItem, Customerphone
+from .models import Book, WritesBook, Customer, Order, OrderItem, PublisherOrder, CustomerOrder, User, ShoppingCart, WritesBook, CartItem
 from django.shortcuts import render, get_object_or_404
 import json
 from django.core.exceptions import ValidationError
@@ -49,6 +49,8 @@ def hrefLogin(request):
     return render(request, 'Auth/Login.html')
 def hrefforgotpassword(request):
     return render(request, 'Auth/ForgotPassword.html')
+def admin_page(request):
+    return render(request, 'Admin/Adminpage.html')
 def admin_only(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
@@ -63,10 +65,8 @@ def customer_page(request):
     return render(request, 'Customer/Customerpage.html')
 @csrf_exempt
 def login_user(request):
+
     data = json.loads(request.body)
-    print("LOGIN DATA:", data)
-    print("EMAIL:", data.get("email"))
-    print("PASSWORD RECEIVED:", bool(data.get("password")))
     user = authenticate(request, username=data.get("email"), password=data.get("password"))
     if user is None:
         return JsonResponse({"error": "Invalid email or password"}, status=401)
@@ -74,34 +74,86 @@ def login_user(request):
     request.session['role']= user.role
     return JsonResponse({"message": "Login successful", "role": user.role,"username": user.username})
 
+def structdata(books):
+    books_data = []
+
+    for book in books:
+        books_data.append({
+            'ISBN': book.ISBN,
+            'title': book.title,
+            'category': book.category,
+            'price': str(book.price),
+            'publication_year': book.publication_year,
+            'Stock': book.Stock,
+            'stock_threshold': book.stock_threshold,
+            'publisher': book.publisher.name,
+            'authors': [
+                writes_book.author.first_name + " " + writes_book.author.last_name
+                for writes_book in book.writesbook_set.all()
+            ]
+        })
+        return books_data
 #Search functionalities
 def get_books(request):
-    books = Book.objects.all()
-    return JsonResponse({'books':list(books)})
+    books = Book.objects.select_related('publisher').prefetch_related(
+        'writesbook_set__author'
+    )
+    books_data = structdata(books)
+    return JsonResponse({'books': books_data})
 
 def get_book_by_isbn(request,book_id):
-    book = get_object_or_404(Book, pk=book_id)
-    return JsonResponse({'book':book})
+    book = get_object_or_404(
+        Book.objects.select_related('publisher').prefetch_related(
+            'writesbook_set__author'
+        ),
+        pk=book_id
+    )
+    book_data = structdata(book)
+    return JsonResponse({'book': book_data})
 
 def get_book_by_title(request):
     word = request.GET.get('title', '')
-    books = Book.objects.filter(Title__icontains=word)
-    return JsonResponse({'books':books})
+    books = Book.objects.filter(title__icontains=word).select_related(
+        'publisher'
+    ).prefetch_related(
+        'writesbook_set__author'
+    )
+    books_data = structdata(books)
+    return JsonResponse({'books': books_data})
 
 def get_book_by_category(request):
     category = request.GET.get('category', '')
-    books = Book.objects.filter(Category__icontains=category)
-    return JsonResponse({'books':books})
+    books = Book.objects.filter(Category__icontains=category).select_related(
+        'publisher'
+    ).prefetch_related(
+        'writesbook_set__author'
+    )
+    books_data = structdata(books)
+    return JsonResponse({'books': books_data})
 
 def get_book_by_author(request):
     author = request.GET.get('author', '')
-    books = Book.objects.filter(Author__icontains=author)
-    return JsonResponse({'books':books})
+    books = Book.objects.filter(
+        writesbook__author__name__icontains=author
+    ).select_related(
+        'publisher'
+    ).prefetch_related(
+        'writesbook_set__author'
+    ).distinct()
+    books_data = structdata(books)
+    return JsonResponse({'books': books_data})
 
 def get_book_by_publisher(request):
     publisher = request.GET.get('publisher', '')
-    books = Book.objects.filter(Publisher__icontains=publisher)
-    return JsonResponse({'books':books})
+    books = Book.objects.filter(
+        publisher__name__icontains=publisher
+    ).select_related(
+        'publisher'
+    ).prefetch_related(
+        'writesbook_set__author'
+    )
+    books_data = structdata(books)
+    return JsonResponse({'books': books_data})
 @csrf_exempt
 @admin_only
 def add_book(request):
@@ -283,7 +335,7 @@ def get_profile(request):
         'first_name': user.first_name,
         'last_name': user.last_name,
         'role': user.role,
-        'phone': list(Customerphone.objects.filter(customer=customer).values_list('phonenumber',flat=True)),
+        'phone': customer.phonenumber,
         'address': customer.shipping_address
     })
 
@@ -352,13 +404,10 @@ def register(request):
             print("USER CREATED:", user.userId)
             customer = Customer.objects.get(user=user) 
             customer.shipping_address = shipping_address
+            customer.phonenumber = phone_number
             customer.save()
 
             print("CUSTOMER CREATED:", customer.user_id)
-            Customerphone.objects.create(
-                customer=customer,
-                phonenumber=phone_number
-            )
             print("PHONE CREATED")
     except IntegrityError as e:
         print("REGISTRATION DATABASE ERROR:", e)

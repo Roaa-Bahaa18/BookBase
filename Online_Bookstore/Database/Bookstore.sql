@@ -11,7 +11,6 @@ SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
 
-
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
@@ -103,7 +102,7 @@ $$
 DELIMITER ;
 DELIMITER $$
 CREATE TRIGGER `preventNegativeStock` BEFORE UPDATE ON `book` FOR EACH ROW BEGIN
-IF NEW.Stock < 0 THEN 
+IF NEW.Stock < 0 THEN
 SIGNAL SQLSTATE '45000'
 SET MESSAGE_TEXT ='Stock must be nonnegative ';
 END IF ;
@@ -168,19 +167,20 @@ INSERT INTO `creditcard` (`CardNumber`, `ExpiryDate`, `CustomerID`) VALUES
 
 CREATE TABLE `customer` (
   `UserID` int(11) NOT NULL,
-  `ShippingAddress` varchar(255) DEFAULT NULL
+  `ShippingAddress` varchar(255) DEFAULT NULL,
+  `PhoneNumber` varchar(13) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `customer`
 --
 
-INSERT INTO `customer` (`UserID`, `ShippingAddress`) VALUES
-(1, 'Alexandria, Egypt'),
-(2, 'Cairo, Egypt'),
-(3, 'Giza, Egypt'),
-(4, 'Mansoura, Egypt'),
-(5, 'Tanta, Egypt');
+INSERT INTO `customer` (`UserID`, `ShippingAddress`,`PhoneNumber`) VALUES
+(1, 'Alexandria, Egypt','01279256103'),
+(2, 'Cairo, Egypt','01123871632'),
+(3, 'Giza, Egypt','01083652863'),
+(4, 'Mansoura, Egypt','01003478219'),
+(5, 'Tanta, Egypt','01284291034');
 
 -- --------------------------------------------------------
 
@@ -217,29 +217,6 @@ CREATE TRIGGER `addCustomerOrderAutomatic` BEFORE INSERT ON `customerorder` FOR 
 END
 $$
 DELIMITER ;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `customerphone`
---
-
-CREATE TABLE `customerphone` (
-  `CustomerID` int(11) NOT NULL,
-  `PhoneNumber` varchar(20) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `customerphone`
---
-
-INSERT INTO `customerphone` (`CustomerID`, `PhoneNumber`) VALUES
-(1, '01011111111'),
-(1, '01111111111'),
-(2, '01022222222'),
-(3, '01033333333'),
-(4, '01044444444'),
-(5, '01055555555');
 
 -- --------------------------------------------------------
 
@@ -536,12 +513,6 @@ ALTER TABLE `customerorder`
   ADD KEY `CardNumber` (`CardNumber`);
 
 --
--- Indexes for table `customerphone`
---
-ALTER TABLE `customerphone`
-  ADD PRIMARY KEY (`CustomerID`,`PhoneNumber`);
-
---
 -- Indexes for table `order`
 --
 ALTER TABLE `order`
@@ -671,13 +642,6 @@ ALTER TABLE `customerorder`
   ADD CONSTRAINT `customerorder_ibfk_1` FOREIGN KEY (`OrderID`) REFERENCES `order` (`OrderID`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `customerorder_ibfk_2` FOREIGN KEY (`CustomerID`) REFERENCES `customer` (`UserID`) ON UPDATE CASCADE,
   ADD CONSTRAINT `customerorder_ibfk_3` FOREIGN KEY (`CardNumber`) REFERENCES `creditcard` (`CardNumber`) ON UPDATE CASCADE;
-
---
--- Constraints for table `customerphone`
---
-ALTER TABLE `customerphone`
-  ADD CONSTRAINT `customerphone_ibfk_1` FOREIGN KEY (`CustomerID`) REFERENCES `customer` (`UserID`) ON DELETE CASCADE ON UPDATE CASCADE;
-
 --
 -- Constraints for table `orderitem`
 --

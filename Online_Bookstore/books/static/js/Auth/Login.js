@@ -1,4 +1,3 @@
-
 const API = 'http://127.0.0.1:8000';
 
 //CSRF Token from the browsers cookie so javascript can send request
@@ -85,7 +84,7 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
         successMsg.style.display = 'block';
 
         if (data.role === 'Admin') {
-            window.location.href = '../Admin/AdminPage.html';
+            window.location.href = '/admin-page/';
         } else if (data.role === 'Customer') {
             window.location.href = '/customer-page/';
         } else {
