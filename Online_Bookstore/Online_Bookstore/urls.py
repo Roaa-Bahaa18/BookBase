@@ -29,6 +29,7 @@ urlpatterns = [
     path('books/search/category/', views.get_book_by_category,name='get_books_by_category'),
     path('books/search/author/', views.get_book_by_author,name='get_books_by_author'),
     path('books/search/publisher/', views.get_book_by_publisher,name='get_books_by_publisher'),
+    path('admin/getcustomers/',views.get_customers,name='get_customers'),
 
     path('auth/login/', views.login_user, name='login_user'),
     path('books/addbook/', views.add_book, name='add_book'),
@@ -37,7 +38,7 @@ urlpatterns = [
     path('books/total_sales/',views.total_sales,name='total_sales'),
     path('books/top_5_customers/',views.top_5_customers,name='top_5_customers'),
     path('books/top_3_selling_books/',views.top_3_selling_books,name='top_3_selling_books'),
-    path('books/total_num_of_orders/<str:isbn>/',views.total_num_of_orders,name='total_num_of_orders'),
+    path('books/total_num_of_orders/',views.total_num_of_orders,name='total_num_of_orders'),
     path('books/pending_orders',views.pending_orders,name='pending_orders'),
     path('books/<str:isbn>/', views.get_book_by_isbn, name='get_book_by_isbn'),
 

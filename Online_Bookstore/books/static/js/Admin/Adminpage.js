@@ -50,6 +50,7 @@ async function loadBooks(){
             throw new Error('Could not load books');
         }
         const table = document.getElementById('booksTableBody');
+        const select = document.getElementById('replenishmentBookSelect');
         //clear any existing data
         table.innerHTML= '';
         books.forEach(book => {
@@ -69,13 +70,18 @@ async function loadBooks(){
                 </td>
             `;
             table.appendChild(row);
+
+            const option = document.createElement('option');
+            option.value = book.ISBN;
+            option.textContent = "(" + book.ISBN + ") "+ book.title;
+
+            select.appendChild(option);
          });
     }catch(error){
         console.error(error);
         alert('Could not load books');
     }
 }
-
 document.getElementById('addBookBtn').addEventListener('click', () => {
     document.getElementById('addBookForm').style.display = 'block';
 });
@@ -317,7 +323,7 @@ document.getElementById('generateReplenishmentCountBtn').addEventListener('click
 
     try {
         const response = await fetch(
-            `${API}/books/total_num_of_orders/${encodeURIComponent(isbn)}/`,
+            `${API}/books/total_num_of_orders/?isbn=${encodeURIComponent(isbn)}`,
             { credentials: 'include' }
         );
 
@@ -333,6 +339,35 @@ document.getElementById('generateReplenishmentCountBtn').addEventListener('click
     }
 });
 
+async function loadCustomer(){
+    try{
+        const response = await fetch(`${API}/admin/getcustomers/`,{
+            credentials: 'include'
+        });
+        const data_1 = await response.json();
+        const data = data_1.customers;
+        if(!response.ok){
+            throw new Error('Could not load customers');
+        }
+         const table = document.getElementById('customersTableBody');
+         table.innerHTML = '';
+
+        data.forEach(customer => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+            <td>${customer.customer_id}</td>
+            <td>${customer.Name}</td>
+            <td>${customer.email}</td>
+            <td>${customer.phone}</td>
+            <td>${customer.address}</td>`
+
+            table.appendChild(row);
+         });
+    }catch(error){
+        console.error(error);
+        alert('Could not load customers');
+    }
+}
 document.getElementById('customerSearch').addEventListener('input', event => {
     const search = event.target.value.toLowerCase();
     const rows = document.querySelectorAll('#customersTableBody tr');
@@ -343,3 +378,4 @@ document.getElementById('customerSearch').addEventListener('input', event => {
 });
 loadBooks();
 getCounts();
+loadCustomer();

@@ -252,7 +252,7 @@ def total_sales(request):
         return JsonResponse({"error": "Invalid dates"}, status=400)
     sales = CustomerOrder.objects.filter(
         Status="Confirmed",
-        OrderDate__date__range=(start_date, end_date)
+        OrderDate__range=(start_date, end_date)
     )
     total_books = OrderItem.objects.filter(
         order__customerorder__in=sales
@@ -283,14 +283,32 @@ def top_5_customers(request):
     start_date = timezone.now() - timedelta(days=90)
     end_date = timezone.now()
 
-    customers = Customer.objects.annotate(total_purchase=Sum("CustomerOrder__price",
-                    filter=(Q(CustomerOrder__Status='Confirmed'),
-                            Q(CustomerOrder__OrderDate__range=(start_date, end_date)))
-                                                             )).filter(total_purchase__isnull=False).order_by('-total_purchase')[:5]
+    customers = Customer.objects.annotate(
+        total_purchase=Sum(
+            "customerorder__Price",
+            filter=Q(
+                customerorder__Status="Confirmed",
+                customerorder__OrderDate__range=(start_date, end_date)
+            )
+        ),
+    total_orders = Count(
+        "customerorder",
+        filter=Q(
+            customerorder__Status="Confirmed",
+            customerorder__OrderDate__range=(start_date, end_date)
+        ),
+        distinct=True
+    )
+    ).filter(
+        total_purchase__isnull=False
+    ).order_by('-total_purchase')[:5]
+
 
     data = [
         {
-            "customer_id": customer.UserID,
+            "customer_name": customer.user.first_name + " " +customer.user.last_name,
+            "email": customer.user.email,
+            "orders": customer.total_orders,
             "total_purchase": customer.total_purchase
         }
         for customer in customers
@@ -340,17 +358,20 @@ def top_3_selling_books(request):
 
 @csrf_exempt
 @admin_only
-def total_num_of_orders(request,isbn):
+def total_num_of_orders(request):
+    isbn = request.GET.get("isbn")
     count = OrderItem.objects.filter(
-        ISBN=isbn,
-    ).values("PublisherOrder__OrderId").aggregate(
-        total=Count("OrderID", distinct=True)
+        book__ISBN=isbn,
+        order__publisherorder__isnull=False
+    ).aggregate(
+        total=Count("order_id", distinct=True)
     )["total"]
 
     return JsonResponse({
         "ISBN": isbn,
         "times_ordered": count
     })
+
 @csrf_exempt
 @admin_only
 def pending_orders(request):
@@ -376,6 +397,24 @@ def pending_orders(request):
     ]
 
     return JsonResponse(data, safe=False)
+
+@csrf_exempt
+@admin_only
+def get_customers(request):
+    customers = Customer.objects.select_related('user').filter(
+    user__role='Customer'
+)
+    data = [
+        {
+            "customer_id": customer.user.userId,
+            "Name": customer.user.first_name + " " + customer.user.last_name,
+            "email": customer.user.email,
+            "phone": customer.phonenumber,
+            "address": customer.shipping_address
+        }
+        for customer in customers
+    ]
+    return JsonResponse({"customers": data}, safe=False)
 
 
 def customer_only(view_func):
