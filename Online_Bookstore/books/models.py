@@ -133,7 +133,7 @@ class PublisherOrder(models.Model):
         primary_key=True,
         db_column="OrderID"
     )
-    OrderDate = models.DateTimeField()
+    OrderDate = models.DateField()
     Price = models.DecimalField(max_digits=10, decimal_places=2)
 
     Status = models.CharField(max_length=50)
