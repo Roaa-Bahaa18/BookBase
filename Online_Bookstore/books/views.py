@@ -846,9 +846,9 @@ def view_past_orders(request):
     try:
         customer = Customer.objects.get(user=request.user)
         orders = Order.objects.filter(
-            CustomerId=customer
-        ).select_related(
-            "PublisherId"
+            customerorder__CustomerID=customer
+       # ).select_related(
+          #  "PublisherId"
         ).prefetch_related(
             Prefetch(
                 "orderitem_set",
@@ -873,11 +873,12 @@ def view_past_orders(request):
             orders_data.append({
                 "order_number": order.OrderId,
                 "order_date": order.OrderDate.isoformat(),
-                "status": order.Status,
+                #"status": order.Status,
+                "status": order.customerorder.Status,
                 "order_type": order.OrderType,
-                "publisher": order.PublisherId.name,
+                "publisher": None,
                 "books": books,
-                "total_price": str(order.price)
+                "total_price": str(order.customerorder.Price)
             })
 
         return JsonResponse({
@@ -892,6 +893,8 @@ def view_past_orders(request):
         )
 
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         return JsonResponse(
             {"error": str(e)},
             status=500

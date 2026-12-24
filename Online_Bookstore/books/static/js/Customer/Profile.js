@@ -48,7 +48,7 @@ async function displayProfile(){
         document.getElementById('editAddress').value = user.address || '';
         }
        catch(error){
-        console.log(error)
+        console.error(error)
        }
 }
 
@@ -56,8 +56,9 @@ async function pastOrders(){
     try{
         const response = await fetch(`${API}/orders/history/`,{credentials: 'include'});
         if(!response.ok){
-        throw new Error('Could not fetch past orders');}
-        const orders = await response.json();
+            throw new Error('Could not fetch past orders');}
+        const data = await response.json();
+        const orders = data.orders;
 
         const container = document.getElementById('ordersContainer');
         container.innerHTML = '';
@@ -66,9 +67,9 @@ async function pastOrders(){
             orderItem.classList.add('order-item');
             const bookList = order.books.map(book => `
             <li>
-                    ${book.title} (ISBN: ${book.isbn})
-                    -Quantity: ${book.quantity}
-                    -Unit Price: ${book.current_unit_price}
+                ${book.title} (ISBN: ${book.ISBN})<br>
+                - Quantity: ${book.quantity}<br>
+                - Unit Price: ${book.current_unit_price} EGP
             </li>`).join('');
 
             orderItem.innerHTML = `
@@ -79,11 +80,9 @@ async function pastOrders(){
 
             <p><strong>Order Date:</strong> ${order.order_date}</p>
 
-            <p><strong>Publisher:</strong> ${order.publisher}</p>
-
             <p><strong>Books:</strong></p>
             <ul>
-                ${booksList}
+                ${bookList}
             </ul>
 
             <p><strong>Total:</strong> ${order.total_price} EGP</p>
@@ -91,20 +90,47 @@ async function pastOrders(){
         container.appendChild(orderItem);
         })
     }catch(error){
-    console.log(error);}
+    console.error(error);}
 }
 
 displayProfile();
 pastOrders();
 
+
 document.querySelector('.edit-profile-form').addEventListener('submit',async event => {
     event.preventDefault();
 
+    const errorMsg = document.getElementById('errorMsg');
+    errorMsg.textContent = '';
+errorMsg.style.display = 'none';
     const username = document.getElementById('editName').value;
+    const nameParts = username.trim().split(/\s+/);
+    const first_name = nameParts[0];
+    const last_name = nameParts.slice(1).join(' ');
     const email = document.getElementById('editEmail').value;
     const phone = document.getElementById('editPhone').value;
     const address = document.getElementById('editAddress').value;
-    const password = document.getElementById('editPassword').value;
+    const currentPassword = document.getElementById('currentPassword').value.trim();
+    const newPassword = document.getElementById('newPassword').value.trim();
+    const confirmPassword = document.getElementById('confirmPassword').value.trim();
+    if (!first_name || !last_name) {
+    errorMsg.textContent = 'Please enter your first and last name.';
+    errorMsg.style.display = 'block';
+    return;
+}
+
+const changingPassword =
+    newPassword.length > 0 || confirmPassword.length > 0;
+
+if (changingPassword &&
+    (currentPassword.length === 0 ||
+     newPassword.length === 0 ||
+     confirmPassword.length === 0)) {
+
+    errorMsg.textContent = 'Fill in all three password fields to change your password.';
+    errorMsg.style.display = 'block';
+    return;
+}
 
     const isValidEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
 
@@ -113,42 +139,28 @@ document.querySelector('.edit-profile-form').addEventListener('submit',async eve
         errorMsg.style.display = 'block';
         return;
     }
-     const hasUpperCase = /[A-Z]/.test(password);
-    const hasLowerCase = /[a-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-    const hasSpecial = /[^a-zA-Z0-9]/.test(password);
-    const hasValidLength = password.length >= 8 && password.length <= 12;
 
-    if (!hasUpperCase) {
-        errorMsg.textContent = 'Password must contain at least one uppercase character.';
+if (changingPassword) {
+    const validPassword =
+        newPassword.length >= 8 &&
+        newPassword.length <= 12 &&
+        /[A-Z]/.test(newPassword) &&
+        /[a-z]/.test(newPassword) &&
+        /[0-9]/.test(newPassword) &&
+        /[^a-zA-Z0-9]/.test(newPassword);
+
+    if (!validPassword) {
+        errorMsg.textContent = 'Password must be 8–12 characters and contain uppercase, lowercase, a digit, and a special character.';
         errorMsg.style.display = 'block';
         return;
     }
 
-    if (!hasLowerCase) {
-        errorMsg.textContent = 'Password must contain at least one lowercase character.';
+    if (newPassword !== confirmPassword) {
+        errorMsg.textContent = 'Passwords do not match.';
         errorMsg.style.display = 'block';
         return;
     }
-
-    if (!hasNumber) {
-        errorMsg.textContent = 'Password must contain at least one digit.';
-        errorMsg.style.display = 'block';
-        return;
-    }
-
-    if (!hasSpecial) {
-        errorMsg.textContent = 'Password must contain at least one special character.';
-        errorMsg.style.display = 'block';
-        return;
-    }
-
-    if (!hasValidLength) {
-        errorMsg.textContent = 'Password must contain between 8 and 12 characters.';
-        errorMsg.style.display = 'block';
-        return;
-    }
-
+}
     try {
         const response = await fetch(`${API}/auth/profile/`, {
             method: 'PATCH',
@@ -157,39 +169,56 @@ document.querySelector('.edit-profile-form').addEventListener('submit',async eve
                 'Content-Type': 'application/json',
                 'X-CSRFToken': getCookie('csrftoken')
             },
-            body: JSON.stringify({
-                username: username,
-                email: email,
-                phone_number: phone,
-                shipping_address: address
-            })
+        body: JSON.stringify({
+            first_name: first_name,
+            last_name: last_name,
+            email: email,
+            phone_number: phone,
+            shipping_address: address
+})
         });
 
-        const response2 = await fetch(`${API}/auth/forgot-password/`, {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': getCookie('csrftoken')
-            },
-            body: JSON.stringify({
-                Email: email,
-                Password: password,
-                ConfirmPassword: password
-            })
-        });
+      
 
-
-        if (!response.ok || !response2.ok)  {
-            throw new Error(data.error || 'Could not update profile');
-        }
         const data = await response.json();
-        const data2 = await response2.json();
+        
+
+if (!response.ok) {
+    throw new Error(data.error || 'Could not update profile');
+}
+
+// Change password only if the user filled in the password fields
+if (changingPassword) {
+    const passwordResponse = await fetch(`${API}/auth/change-password/`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({
+            current_password: currentPassword,
+            new_password: newPassword,
+            confirm_password: confirmPassword
+        })
+    });
+
+    const passwordData = await passwordResponse.json();
+
+    if (!passwordResponse.ok) {
+        throw new Error(passwordData.error || 'Could not change password.');
+    }
+}
+
+    // Clear password fields
+    document.getElementById('currentPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('confirmPassword').value = '';
+
 
         alert('Profile updated successfully!');
+        await displayProfile();
 
-        // Clear password field after successful update
-        document.getElementById('editPassword').value = '';
 
     } catch (error) {
         console.error(error);

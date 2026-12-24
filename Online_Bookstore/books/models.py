@@ -118,10 +118,11 @@ class PublisherPhone(models.Model):
 
 class Order(models.Model):
     OrderId = models.AutoField(primary_key=True)
-    OrderDate = models.DateTimeField()
-    Status = models.CharField(max_length=100)
+    OrderDate = models.DateField()
+    #Status = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=10, decimal_places=2)
-
+    OrderType = models.CharField(max_length=20)
+    
     class Meta:
         db_table = 'order'
         managed = False
@@ -153,7 +154,7 @@ class CustomerOrder(models.Model):
         primary_key=True,
         db_column="OrderID"
     )
-    OrderDate = models.DateTimeField()
+    OrderDate = models.DateField()
     Price = models.DecimalField(max_digits=10, decimal_places=2)
     Status = models.CharField(max_length=50)
     CustomerID = models.ForeignKey("Customer", on_delete=models.CASCADE, db_column="CustomerID")

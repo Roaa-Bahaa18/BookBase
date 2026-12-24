@@ -95,21 +95,10 @@
 <div class="profile-section" id="pastOrders">
 
     <h2>My Orders</h2>
-    
     <div class="orders-container" id="ordersContainer">
-
-        <div class="order-item">
-            <div class="order-header">
-                <h5>Order #1001</h5>
-                <span class="order-status">Delivered</span>
-            </div>
-
-            <p><strong>Order Date:</strong> 15 December 2026</p>
-            <p><strong>Books:</strong> A Brief History of Time</p>
-            <p><strong>Total:</strong> 300 EGP</p>
-        </div>
-
-    </div>
+    <p>Loading your orders...</p>
+</div>
+   
 
 </div>
 <div class="profile-section" id="editProfile">
@@ -117,8 +106,8 @@
     <h2>Edit Profile</h2>
     <p class="profile-description">Update your personal information.</p>
 
-    <form class="edit-profile-form">
-
+    <form class="edit-profile-form" autocomplete="off">
+<div id="errorMsg" style="display: none; color: red;"></div>
         <div class="mb-3">
             <label for="editName" class="form-label">Full Name</label>
             <input type="text" id="editName" class="form-control"
@@ -143,11 +132,20 @@
                       rows="3" placeholder="Enter your address"></textarea>
         </div>
 
-        <div class="mb-3">
-            <label for="editPassword" class="form-label">New Password</label>
-            <input type="password" id="editPassword" class="form-control"
-                   placeholder="Enter a new password">
-        </div>
+      <div class="mb-3">
+    <label for="currentPassword">Current Password</label>
+    <input type="password" id="currentPassword" class="form-control" autocomplete="off">
+</div>
+
+<div class="mb-3">
+    <label for="newPassword">New Password</label>
+    <input type="password" id="newPassword" class="form-control" autocomplete="off">
+</div>
+
+<div class="mb-3">
+    <label for="confirmPassword">Confirm New Password</label>
+    <input type="password" id="confirmPassword" class="form-control" autocomplete="off">
+</div>
 
         <button type="submit">Save Changes</button>
 
