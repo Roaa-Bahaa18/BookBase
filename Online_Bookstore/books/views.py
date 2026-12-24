@@ -84,15 +84,15 @@ def structdata(books):
             'category': book.category,
             'price': str(book.price),
             'publication_year': book.publication_year,
-            'Stock': book.Stock,
-            'stock_threshold': book.stock_threshold,
+            'Stock': str(book.Stock),
+            'stock_threshold': str(book.stock_threshold),
             'publisher': book.publisher.name,
             'authors': [
                 writes_book.author.first_name + " " + writes_book.author.last_name
                 for writes_book in book.writesbook_set.all()
             ]
         })
-        return books_data
+    return books_data
 #Search functionalities
 def get_books(request):
     books = Book.objects.select_related('publisher').prefetch_related(

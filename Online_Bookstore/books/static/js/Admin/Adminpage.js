@@ -41,8 +41,8 @@ async function loadBooks(){
             <td>${book.authors.join(", ")}</td>
             <td>${book.publisher}</td>
             <td>${book.category}</td>
-            <td>${book.quantity}</td>
-            <td>${book.publication_year}</td>
+            <td>${book.price}</td>
+            <td>${book.Stock}</td>
             <td>
             <button class="editBookBtn" data.isbn="${book.ISBN}">
                 Edit Stock
