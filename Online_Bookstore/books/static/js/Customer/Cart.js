@@ -1,5 +1,5 @@
 
-const API = 'http://127.0.0.1:8000/';
+const API = 'http://127.0.0.1:8000';
 
 //CSRF Token from the browsers cookie so javascript can send request
 function getCookie(name) {
@@ -92,28 +92,28 @@ document.getElementById('cartContainer').addEventListener('click',async (event) 
         }
     }
 });
-document.getElementById('clearCartBtn').addEventListener('click',async()=>{
-        try{
-            const response = await fetch(`${API}/cart/clear/`,{
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken')
-            }
-            });
-            const data = await response.json();
-            if(!response.ok){
-                throw new Error(data.error || 'Failed to clear cart');
-            }
-            const cartData = await getCart();
-            displayCart(cartData);
-            alert(data.message);
-        }catch(error){
-            console.error('Error clearing cart:',error);
-            alert(error.message);
-        }
-});
+// document.getElementById('clearCartBtn').addEventListener('click',async()=>{
+//         try{
+//             const response = await fetch(`${API}/cart/clear/`,{
+//                 method: 'POST',
+//                 credentials: 'include',
+//                 headers: {
+//                     'Content-Type': 'application/json',
+//                     'X-CSRFToken': getCookie('csrftoken')
+//             }
+//             });
+//             const data = await response.json();
+//             if(!response.ok){
+//                 throw new Error(data.error || 'Failed to clear cart');
+//             }
+//             const cartData = await getCart();
+//             displayCart(cartData);
+//             alert(data.message);
+//         }catch(error){
+//             console.error('Error clearing cart:',error);
+//             alert(error.message);
+//         }
+// });
 document.getElementById('checkoutBtn').addEventListener('click', async () => {
     try {
         const data = await getCart();
@@ -132,7 +132,14 @@ document.getElementById('checkoutBtn').addEventListener('click', async () => {
 });
 document.getElementById('placeOrderBtn').addEventListener('click', async() =>{
     const cardNumber = document.getElementById('cardNumber').value.trim();
-    const expiryDate = document.getElementById('expiryDate').value;
+    // const expiryDate = document.getElementById('expiryDate').value;
+    const expiryValue = document.getElementById('expiryDate').value;
+    if (!expiryValue) {
+    alert('Please select an expiry date');
+    return;
+    }
+    const [year, month] = expiryValue.split('-');
+    const expiryDate = `${month}/${year.slice(-2)}`;
        try{
             const response = await fetch(`${API}/cart/checkout/`,{
                 method: 'POST',
