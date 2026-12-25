@@ -154,10 +154,31 @@ class CustomerOrder(models.Model):
         primary_key=True,
         db_column="OrderID"
     )
+
     OrderDate = models.DateField(db_column='OrderDate')
-    Price = models.DecimalField(max_digits=10, decimal_places=2,db_column='Price')
-    Status = models.CharField(max_length=50,db_column='Status')
-    CustomerID = models.ForeignKey("Customer", on_delete=models.CASCADE, db_column="CustomerID")
+
+    Price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        db_column='Price'
+    )
+
+    Status = models.CharField(
+        max_length=50,
+        db_column='Status'
+    )
+
+    CustomerID = models.ForeignKey(
+        "Customer",
+        on_delete=models.CASCADE,
+        db_column="CustomerID"
+    )
+
+    CardNumber = models.ForeignKey(
+        "CreditCard",
+        on_delete=models.DO_NOTHING,
+        db_column="CardNumber"
+    )
 
     class Meta:
         managed = False
@@ -208,3 +229,22 @@ class CartItem(models.Model):
     class Meta:
         db_table = 'cartitem'
         managed = False
+
+
+class CreditCard(models.Model):
+    CardNumber = models.CharField(
+        max_length=30,
+        primary_key=True,
+        db_column="CardNumber"
+    )
+    ExpiryDate = models.DateField(db_column="ExpiryDate")
+    CustomerID = models.ForeignKey(
+        Customer,
+        on_delete=models.DO_NOTHING,
+        db_column="CustomerID",
+        related_name="credit_cards"
+    )
+
+    class Meta:
+        managed = False
+        db_table = "creditcard"
