@@ -23,6 +23,11 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth import logout
 from django.db.models import Prefetch
 from django.db import transaction, IntegrityError
+from .models import (
+    Book, WritesBook, Customer, Order, OrderItem,
+    PublisherOrder, CustomerOrder, User, ShoppingCart,
+    CartItem, CreditCard
+)
 from django.db.models import Sum,Q
 from decimal import Decimal
 from django.utils import timezone
@@ -151,7 +156,7 @@ def get_book_by_title(request):
 
 def get_book_by_category(request):
     category = request.GET.get('category', '')
-    books = Book.objects.filter(Category__icontains=category).select_related(
+    books = Book.objects.filter(category__icontains=category).select_related(
         'publisher'
     ).prefetch_related(
         'writesbook_set__author'
@@ -1039,148 +1044,81 @@ def validate_expiry_date(expiry_date):
         return False
 
 
+
 @csrf_exempt
 @customer_only
 def checkout(request):
     try:
         data = json.loads(request.body)
-        card_number = data.get("card_number", "").strip()
+        card_number = data.get("card_number", "").replace(" ", "").replace("-", "")
         expiry_date = data.get("expiry_date", "").strip()
 
-        if not card_number or not expiry_date:
-            return JsonResponse(
-                {"error": "Card number and expiry date are required"},
-                status=400
-            )
-
         if not validate_card_number(card_number):
-            return JsonResponse(
-                {"error": "Invalid credit card number"},
-                status=400
-            )
-
+            return JsonResponse({"error": "Invalid credit card number"}, status=400)
         if not validate_expiry_date(expiry_date):
-            return JsonResponse(
-                {"error": "Credit card has expired or expiry date is invalid"},
-                status=400
-            )
+            return JsonResponse({"error": "Invalid or expired date"}, status=400)
 
         customer = Customer.objects.get(user=request.user)
 
         with transaction.atomic():
-
-            cart = ShoppingCart.objects.select_for_update().get(
-                customer=customer
-            )
-
-            cart_items = list(
-                CartItem.objects.filter(cart=cart).select_related(
-                    "book", "book__publisher"
-                )
-            )
+            cart = ShoppingCart.objects.select_for_update().get(customer=customer)
+            cart_items = list(CartItem.objects.filter(cart=cart))
 
             if not cart_items:
-                return JsonResponse(
-                    {"error": "Your shopping cart is empty"},
-                    status=400
-                )
-
-            book_ids = [item.book_id for item in cart_items]
+                return JsonResponse({"error": "Your shopping cart is empty"}, status=400)
 
             books = {
-                book.ISBN: book
-                for book in Book.objects.select_for_update().filter(
-                    ISBN__in=book_ids
+                b.ISBN: b
+                for b in Book.objects.select_for_update().filter(
+                    ISBN__in=[i.book_id for i in cart_items]
                 )
             }
 
-            ## Checking stock availability
             for item in cart_items:
-                book = books[item.book_id]
-
-                if item.quantity <= 0:
+                if books[item.book_id].Stock < item.quantity:
                     return JsonResponse(
-                        {"error": "Invalid quantity in cart"},
+                        {"error": f"Insufficient stock for {books[item.book_id].title}"},
                         status=400
                     )
 
-                if book.Stock < item.quantity:
-                    return JsonResponse({
-                        "error": f"Insufficient stock for {book.title}",
-                        "available_stock": book.Stock,
-                        "requested_quantity": item.quantity
-                    }, status=400)
+            credit_card, _ = CreditCard.objects.get_or_create(
+                CardNumber=card_number,
+                defaults={
+                    "ExpiryDate": datetime.strptime(expiry_date, "%m/%y").date(),
+                    "CustomerID": customer
+                }
+            )
 
-            # Group items by publisher because Order has a PublisherId
-            publisher_orders = defaultdict(list)
+            if credit_card.CustomerID_id != customer.pk:
+                return JsonResponse(
+                    {"error": "This card belongs to another customer"},
+                    status=400
+                )
+
+            total_price = sum(books[i.book_id].price * i.quantity for i in cart_items)
+            today = timezone.localdate()
+
+            order = Order.objects.create(
+                OrderDate=today, price=total_price, OrderType="Online"
+            )
+            CustomerOrder.objects.create(
+                OrderID=order, OrderDate=today, Price=total_price,
+                Status="Confirmed", CustomerID=customer, CardNumber=credit_card
+            )
 
             for item in cart_items:
                 book = books[item.book_id]
-                publisher_orders[book.publisher_id].append(item)
+                OrderItem.objects.create(order=order, book=book, quantity=item.quantity)
+                book.Stock -= item.quantity
+                book.save(update_fields=["Stock"])
 
-            created_orders = []
-
-            # Create a separate order for each publisher
-            for publisher_id, items in publisher_orders.items():
-
-                total_price = sum(
-                    books[item.book_id].price * item.quantity
-                    for item in items
-                )
-
-                order = Order.objects.create(
-                    OrderDate=timezone.now(),
-                    Status="Completed",
-                    price=total_price,
-                    OrderType="Online",
-                    CustomerId=customer,
-                    PublisherId_id=publisher_id
-                )
-
-                for item in items:
-                    book = books[item.book_id]
-
-                    OrderItem.objects.create(
-                        order=order,
-                        book=book,
-                        quantity=item.quantity
-                    )
-
-                    # remove purchased quantity from stock
-                    book.Stock -= item.quantity
-                    book.save(update_fields=["Stock"])
-
-                created_orders.append({
-                    "order_number": order.OrderId,
-                    "total_price": str(total_price)
-                })
-
-            ### Empty shopping cart
             CartItem.objects.filter(cart=cart).delete()
-
             cart.NoOfItems = 0
             cart.save(update_fields=["NoOfItems"])
 
-        return JsonResponse({
-            "message": "Checkout completed successfully",
-            "orders": created_orders,
-            "total_orders": len(created_orders)
-        }, status=200)
+        return JsonResponse({"message": "Checkout completed successfully"})
 
-    except Customer.DoesNotExist:
-        return JsonResponse(
-            {"error": "Customer profile not found"},
-            status=404
-        )
-
-    except ShoppingCart.DoesNotExist:
-        return JsonResponse(
-            {"error": "Shopping cart not found"},
-            status=404
-        )
-
-    except (json.JSONDecodeError, AttributeError):
-        return JsonResponse(
-            {"error": "Invalid request data"},
-            status=400
-        )
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return JsonResponse({"error": str(e)}, status=500)
