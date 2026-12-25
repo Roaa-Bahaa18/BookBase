@@ -68,6 +68,11 @@ async function loadBooks(){
                 Edit Stock
                 </button>
                 </td>
+             <td>
+            <button class="editBookBtn" data.isbn="${book.ISBN}">
+                Place Order
+                </button>
+            </td>
             `;
             table.appendChild(row);
 
@@ -84,6 +89,9 @@ async function loadBooks(){
 }
 document.getElementById('addBookBtn').addEventListener('click', () => {
     document.getElementById('addBookForm').style.display = 'block';
+    document.getElementById('bookForm').scrollIntoView({
+        behavior: 'smooth'
+    });
 });
 
 document.getElementById('cancelBookBtn').addEventListener('click', () => {
@@ -96,14 +104,19 @@ document.getElementById('bookForm').addEventListener('submit', async event => {
     const book = {
         ISBN: document.getElementById('bookISBN').value,
         Title: document.getElementById('bookTitle').value,
-        Author: document.getElementById('bookAuthor').value,
-        Publisher: document.getElementById('bookPublisher').value,
+        authors: document.getElementById('bookAuthor').value,
+        publisher: document.getElementById('bookPublisher').value,
         publication_year: document.getElementById('publicationYear').value,
         category: document.getElementById('bookCategory').value,
         price: document.getElementById('bookPrice').value,
         quantity: document.getElementById('bookStock').value,
         threshold: document.getElementById('stockThreshold').value
     };
+    const currentYear = new Date().getFullYear();
+    if (Number(book.publication_year) > currentYear) {
+        alert("Publication year cannot be in the future!");
+        return;
+    }
 
     try {
         const response = await fetch(`${API}/books/addbook/`, {
@@ -133,8 +146,9 @@ document.getElementById('bookForm').addEventListener('submit', async event => {
 document.getElementById('booksTableBody').addEventListener('click', async event => {
     //check that the clicked element is editbookbtn
     if (!event.target.classList.contains('editBookBtn')) return;
-
-    const isbn = event.target.dataset.isbn;
+    const buttonText = event.target.textContent.trim();
+    const row = event.target.closest('tr');
+    const isbn = row.cells[0].textContent;
     const stock = prompt('Enter the new stock quantity:');
 
     if (stock === null) return;
@@ -143,8 +157,9 @@ document.getElementById('booksTableBody').addEventListener('click', async event 
         alert('Please enter a valid stock quantity.');
         return;
     }
-
+if(buttonText == "Edit Stock"){
     try {
+
         const response = await fetch(
             `${API}/books/modifybook/${encodeURIComponent(isbn)}/`,
             {
@@ -161,9 +176,35 @@ document.getElementById('booksTableBody').addEventListener('click', async event 
         const data = await response.json();
 
         alert(data.message || (response.ok ? 'Stock updated!' : 'Could not update stock.'));
+
+
     } catch {
-        alert('Could not connect to the server.');
-    }
+        alert('Could not connect to the server Or Invalid Stock (Below Threshold)');
+    }}
+    else if (buttonText == "Place Order"){
+    try{
+        const publisher = row.cells[3].textContent;
+        const response = await fetch(
+            `${API}/books/place_publisher_order/`,
+            {
+                method: 'PUT',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ quantity: Number(stock),
+                                        publisher : publisher,
+                                        ISBN: isbn})
+            }
+        );
+
+        const data = await response.json();
+            alert(data.message || (response.ok ? 'Order Placed!' : 'Could not place order.'));
+        }
+    catch {
+        alert('Could not connect to the server');
+    }}
 });
 
 document.getElementById('publisherOrdersTableBody').addEventListener('click', async event => {

@@ -12,8 +12,6 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.csrf import csrf_exempt
-
-from .models import Book, WritesBook, Customer, Order, OrderItem, PublisherOrder, CustomerOrder, User, ShoppingCart, WritesBook, CartItem
 from django.shortcuts import render, get_object_or_404
 import json
 from django.core.exceptions import ValidationError
@@ -26,7 +24,7 @@ from django.db import transaction, IntegrityError
 from .models import (
     Book, WritesBook, Customer, Order, OrderItem,
     PublisherOrder, CustomerOrder, User, ShoppingCart,
-    CartItem, CreditCard
+    CartItem, CreditCard,Publisher, Author
 )
 from django.db.models import Sum,Q
 from decimal import Decimal
@@ -189,29 +187,73 @@ def get_book_by_publisher(request):
     return JsonResponse({'books': books_data})
 @csrf_exempt
 @admin_only
+@transaction.atomic
 def add_book(request):
     data = json.loads(request.body)
     ISBN = data.get("ISBN")
     Title = data.get("Title")
-    Author = data.get("Author")
-    Publisher = data.get("Publisher")
+    author_names = data.get("authors", "")
+    author_names = [
+        name.strip()
+        for name in author_names.split(",")
+        if name.strip()
+    ]
+    publisher_name = data.get("publisher")
     quantity = int(data.get("quantity"))
     threshold = data.get("threshold")
     price = data.get("price")
     publication_year = data.get("publication_year")
     category = data.get("category")
 
+    try:
+        publisher = Publisher.objects.get(name=publisher_name)
+        authors = []
+        for author_name in author_names:
+                name_parts = author_name.split(maxsplit=1)
+                if len(name_parts) == 2:
+                    first_name, last_name = name_parts
+                else:
+                    return JsonResponse({
+                        "success": False,
+                        "message": f"Invalid author name: {author_name}"
+                    }, status=400)
+
+                try:
+                    author = Author.objects.get(
+                        first_name=first_name,
+                        last_name=last_name
+                    )
+                    authors.append(author)
+
+                except Author.DoesNotExist:
+                    return JsonResponse({
+                        "success": False,
+                        "message": f"Author {author_name} does not exist"
+                    }, status=404)
+
+    except Publisher.DoesNotExist:
+        return JsonResponse({
+            "success": False,
+            "message": f"Publisher {publisher_name} does not exist"
+        },status=404)
+
+
     book = Book.objects.create(
         ISBN=ISBN,
-        Title = Title,
-        Author = Author,
-        Publisher = Publisher,
-        quantity = quantity,
-        threshold = threshold,
+        title = Title,
+        publisher = publisher,
+        Stock = quantity,
+        stock_threshold = threshold,
         price = price,
         publication_year = publication_year,
         category = category,
     )
+    for author in authors:
+        WritesBook.objects.create(
+            book = book,
+            author = author,
+        )
+
     if Book.objects.filter(ISBN=book.ISBN).exists():
         return JsonResponse({
             "success": True,
@@ -224,6 +266,8 @@ def add_book(request):
             "success": False,
             "message": "Failed to add book"
         }, status=500)
+
+
 @csrf_exempt
 @admin_only
 def modify_book(request,isbn):
@@ -239,6 +283,51 @@ def modify_book(request,isbn):
         "ISBN": book.ISBN,
         "Stock": book.Stock
     })
+
+@csrf_exempt
+@admin_only
+@transaction.atomic
+def place_publisher_order(request):
+    data = json.loads(request.body)
+    publisher_name = data.get('publisher', '')
+    ISBN = data.get('ISBN', '')
+    quantity = int(data.get('quantity'))
+    if not publisher_name or not ISBN:
+        return JsonResponse({
+            "success": False,
+            "message": "Invalid publisher or ISBN"
+        },status=400)
+
+    try:
+        publisher = Publisher.objects.get(name=publisher_name)
+        book = Book.objects.get(ISBN=ISBN)
+        order = Order.objects.create(
+            OrderDate = timezone.now(),
+            price = quantity * book.price,
+        )
+        PublisherOrder.objects.create(
+            PublisherID=publisher,
+            OrderID = order,
+            OrderDate = order.OrderDate,
+            Price = order.price,
+            Status="Pending",
+        )
+        OrderItem.objects.create(
+            order = order,
+            book = book,
+            quantity = quantity,
+        )
+
+    except Publisher.DoesNotExist or Order.DoesNotExist:
+        return JsonResponse({
+            "success": False,
+            "message": f"Publisher {publisher_name} does not exist or Book {ISBN} does not exist"
+        },status=404)
+
+    return JsonResponse({
+        "success": True,
+        "message": "Order placed successfully",
+    },status=201)
 
 @csrf_exempt
 @admin_only

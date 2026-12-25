@@ -33,14 +33,15 @@ urlpatterns = [
 
     path('auth/login/', views.login_user, name='login_user'),
     path('books/addbook/', views.add_book, name='add_book'),
-    path('books/modifybook/<str:isbn>/', views.modify_book, name='modify_book'),
-    path('books/confirmorder/<str:order_id>/', views.confirm_order, name='confirm_order'),
     path('books/total_sales/',views.total_sales,name='total_sales'),
     path('books/top_5_customers/',views.top_5_customers,name='top_5_customers'),
     path('books/top_3_selling_books/',views.top_3_selling_books,name='top_3_selling_books'),
     path('books/total_num_of_orders/',views.total_num_of_orders,name='total_num_of_orders'),
     path('books/pending_orders',views.pending_orders,name='pending_orders'),
+    path('books/place_publisher_order/',views.place_publisher_order,name='place_publisher_order'),
     path('books/<str:isbn>/', views.get_book_by_isbn, name='get_book_by_isbn'),
+    path('books/modifybook/<str:isbn>/', views.modify_book, name='modify_book'),
+    path('books/confirmorder/<str:order_id>/', views.confirm_order, name='confirm_order'),
 
 
     path('auth/register/', views.register, name='register'),
