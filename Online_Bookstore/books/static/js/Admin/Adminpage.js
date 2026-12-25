@@ -38,7 +38,7 @@ async function getCounts(){
         alert('Could not fetch statistics');
     }
 }
-
+let booksData = [];
 async function loadBooks(){
     try{
         const response = await fetch(`${API}/books/getbooks/`,{
@@ -46,6 +46,7 @@ async function loadBooks(){
         });
         const data = await response.json();
         const books = data.books;
+        booksData = books;
         if(!response.ok){
             throw new Error('Could not load books');
         }
@@ -85,6 +86,89 @@ async function loadBooks(){
     }catch(error){
         console.error(error);
         alert('Could not load books');
+    }
+}
+
+async function loadPublisherOrders() {
+    try {
+        const response = await fetch(`${API}/books/publisher_orders/`, {
+            credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            console.log("Status:", response.status);
+            console.log("Backend response:", data);
+            throw new Error('Could not load publisher orders');
+        }
+
+        const table = document.getElementById('publisherOrdersTableBody');
+        table.innerHTML = '';
+
+        data.forEach(order => {
+            const book = booksData.find(b => b.ISBN === order.ISBN);
+            const row = document.createElement('tr');
+            row.dataset.status = order.Status;
+
+            row.innerHTML = `
+                <td>${order.OrderID}</td>
+                <td>${book ? book.title : 'Unknown Book'}</td>
+                <td>${order.ISBN}</td>
+                <td>${book ? book.publisher : 'Unknown Publisher'}</td>
+                <td>${order.Quantity}</td>
+                <td>${order.OrderDate}</td>
+                <td>${order.Status}</td>
+                <td>
+                    <button class="confirmOrderBtn"
+                            data-order-id="${order.OrderID}">
+                        Confirm
+                    </button>
+                </td>
+            `;
+
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("Publisher orders error:", error);
+    }
+}
+
+async function loadPendingOrdersReport() {
+    try {
+        const response = await fetch(`${API}/books/pending_orders/`, {
+            credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error('Could not load pending publisher orders');
+        }
+
+        const table = document.getElementById('pendingOrdersReportTableBody');
+        table.innerHTML = '';
+
+        data.forEach(order => {
+            const book = booksData.find(b => b.ISBN === order.ISBN);
+
+            const row = document.createElement('tr');
+
+            row.innerHTML = `
+                <td>${order.OrderID}</td>
+                <td>${book ? book.title : 'Unknown Book'}</td>
+                <td>${order.ISBN}</td>
+                <td>${book ? book.publisher : 'Unknown Publisher'}</td>
+                <td>${order.Quantity}</td>
+                <td>${order.OrderDate}</td>
+            `;
+
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error('Pending orders report error:', error);
     }
 }
 document.getElementById('addBookBtn').addEventListener('click', () => {
@@ -248,7 +332,7 @@ document.getElementById('orderStatus').addEventListener('change', event => {
     const rows = document.querySelectorAll('#publisherOrdersTableBody tr');
 
     rows.forEach(row => {
-        const rowStatus = row.textContent.toLowerCase();
+        const rowStatus = row.dataset.status.toLowerCase();
 
         row.style.display =
             status === 'all' || rowStatus.includes(status) ? '' : 'none';
@@ -417,6 +501,10 @@ document.getElementById('customerSearch').addEventListener('input', event => {
         row.style.display = row.textContent.toLowerCase().includes(search) ? '' : 'none';
     });
 });
-loadBooks();
+loadBooks().then(() => {
+    loadPublisherOrders();
+    loadPendingOrdersReport();
+});
+
 getCounts();
 loadCustomer();

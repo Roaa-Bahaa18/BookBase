@@ -20,6 +20,8 @@ from books import views
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('books/publisher_orders/', views.get_publisher_orders, name='get_publisher_orders'),
+    path('books/pending_orders/',views.pending_orders,name='pending_orders'),
     path('register/',views.hrefregister, name='hrefregister'),
     path('forgotpass/',views.hrefforgotpassword, name='hrefforgotpassword'),
     path('admin-page/',views.admin_page, name='admin_page'),
@@ -37,12 +39,11 @@ urlpatterns = [
     path('books/top_5_customers/',views.top_5_customers,name='top_5_customers'),
     path('books/top_3_selling_books/',views.top_3_selling_books,name='top_3_selling_books'),
     path('books/total_num_of_orders/',views.total_num_of_orders,name='total_num_of_orders'),
-    path('books/pending_orders',views.pending_orders,name='pending_orders'),
     path('books/place_publisher_order/',views.place_publisher_order,name='place_publisher_order'),
     path('books/<str:isbn>/', views.get_book_by_isbn, name='get_book_by_isbn'),
     path('books/modifybook/<str:isbn>/', views.modify_book, name='modify_book'),
     path('books/confirmorder/<str:order_id>/', views.confirm_order, name='confirm_order'),
-
+   
 
     path('auth/register/', views.register, name='register'),
     path('auth/profile/', views.edit_profile, name='edit_profile'),

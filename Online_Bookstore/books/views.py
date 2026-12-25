@@ -470,28 +470,53 @@ def total_num_of_orders(request):
 @admin_only
 def pending_orders(request):
     orders = OrderItem.objects.filter(
-        OrderID__Status="Pending"
+        order__publisherorder__Status="Pending"
     ).values(
-        "PublisherOrder__OrderID",
-        "ISBN",
-        "Quantity",
-        "OrderID__OrderDate"
+        "order_id",
+        "book_id",
+        "quantity",
+        "order__OrderDate"
     ).order_by(
-        "OrderID__OrderDate"
+        "order__OrderDate"
     )
 
     data = [
         {
-            "OrderID": item["OrderID__OrderID"],
-            "ISBN": item["ISBN"],
-            "Quantity": item["Quantity"],
-            "OrderDate": item["OrderID__OrderDate"]
+            "OrderID": item["order_id"],
+            "ISBN": item["book_id"],
+            "Quantity": item["quantity"],
+            "OrderDate": item["order__OrderDate"]
         }
         for item in orders
     ]
 
     return JsonResponse(data, safe=False)
 
+@csrf_exempt
+@admin_only
+def get_publisher_orders(request):
+    orders = OrderItem.objects.all().values(
+        "order_id",
+        "book_id",
+        "quantity",
+        "order__OrderDate",
+        "order__publisherorder__Status"
+    ).order_by(
+        "order__OrderDate"
+    )
+
+    data = [
+        {
+            "OrderID": item["order_id"],
+            "ISBN": item["book_id"],
+            "Quantity": item["quantity"],
+            "OrderDate": item["order__OrderDate"],
+            "Status": item["order__publisherorder__Status"]
+        }
+        for item in orders
+    ]
+
+    return JsonResponse(data, safe=False)
 @csrf_exempt
 @admin_only
 def get_customers(request):
