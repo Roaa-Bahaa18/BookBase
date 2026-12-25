@@ -46,12 +46,14 @@ function displayCart(data){
     data.items.forEach(item =>{
         container.innerHTML += `
         <div class="cart-item">
+         <div class="cart-item-details">
         <h4>${item.title}</h4>
         <p>Price: ${item.unit_price} EGP</p>
         <p>Quantity: ${item.quantity}</p>
         <p>Subtotal: ${item.subtotal} EGP</p>
-        <button type="button" class="remove-btn" data-isbn="${item.ISBN}">
-            Remove
+        </div>
+            <button type="button" class="remove-btn" data-isbn="${item.ISBN}" title="Remove from cart">
+            <i class="bi bi-basket"></i>
             </button>
             </div>
             `;
