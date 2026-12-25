@@ -120,11 +120,13 @@ async function loadPublisherOrders() {
                 <td>${order.OrderDate}</td>
                 <td>${order.Status}</td>
                 <td>
-                    <button class="confirmOrderBtn"
-                            data-order-id="${order.OrderID}">
-                        Confirm
+                <button
+                    class="confirm-btn"
+                    data-id="${order.OrderID}"
+                     ${order.Status === 'Confirmed' ? 'disabled' : ''}>
+                     ${order.Status === 'Confirmed' ? 'Confirmed' : 'Confirm'}
                     </button>
-                </td>
+                    </td>
             `;
 
             table.appendChild(row);
@@ -292,13 +294,15 @@ if(buttonText == "Edit Stock"){
 });
 
 document.getElementById('publisherOrdersTableBody').addEventListener('click', async event => {
-    if (!event.target.classList.contains('confirmOrderBtn')) return;
+    const button = event.target.closest('.confirm-btn');
+    if (!button || button.disabled) return;
 
-    const orderId = event.target.dataset.orderId;
+    const orderId = button.dataset.id;
 
     if (!confirm('Are you sure you want to confirm this order?')) return;
 
     try {
+         button.disabled = true;
         const response = await fetch(
             `${API}/books/confirmorder/${encodeURIComponent(orderId)}/`,
             {
@@ -311,9 +315,19 @@ document.getElementById('publisherOrdersTableBody').addEventListener('click', as
         );
 
         const data = await response.json();
+        if (!response.ok) {
+            button.disabled = false;
+            alert(data.message || 'Could not confirm order.');
+            return;
+        }
+        alert(data.message || 'Order confirmed successfully!');
 
-        alert(data.message || (response.ok ? 'Order confirmed!' : 'Could not confirm order.'));
+        await loadPublisherOrders();
+        await loadPendingOrdersReport();
+        await getCounts();
     } catch {
+        button.disabled = false;
+        console.error(error);
         alert('Could not connect to the server.');
     }
 });

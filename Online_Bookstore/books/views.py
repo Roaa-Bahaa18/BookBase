@@ -495,7 +495,9 @@ def pending_orders(request):
 @csrf_exempt
 @admin_only
 def get_publisher_orders(request):
-    orders = OrderItem.objects.all().values(
+    orders = OrderItem.objects.filter(
+        order__OrderType="Publisher"
+    ).values(
         "order_id",
         "book_id",
         "quantity",

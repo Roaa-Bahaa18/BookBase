@@ -371,6 +371,44 @@ body {
     color: var(--coffee);
     margin-bottom: 5px;
 }
+#publisherOrdersTable {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+#publisherOrdersTable th,
+#publisherOrdersTable td {
+    padding: 12px 10px;
+    text-align: center;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+#publisherOrdersTable th:last-child,
+#publisherOrdersTable td:last-child {
+    width: 130px;
+}
+
+.confirm-btn {
+    width: 105px;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--chocolate);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.confirm-btn:hover:not(:disabled) {
+    opacity: 0.85;
+}
+
+.confirm-btn:disabled {
+ 
+    opacity: 0.65;
+    cursor: not-allowed;
+}
 .cart-summary button,
 .cart-summary .continue-shopping {
     display: inline-block;
