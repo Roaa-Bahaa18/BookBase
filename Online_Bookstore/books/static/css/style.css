@@ -16,6 +16,10 @@ body {
     overflow: hidden;
     min-height: 75vh;
 }
+.logo-code{
+font-family:"Space Grotesk", sans-serif;
+}
+
 
 .floating-words {
     position: absolute;
