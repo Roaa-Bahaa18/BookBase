@@ -225,3 +225,22 @@ if (changingPassword) {
         alert(error.message);
     }
 });
+
+document.getElementById('logoutBtn').addEventListener('click', async event => {
+    event.preventDefault();
+    const loginPage = event.currentTarget.href;
+
+    try {
+        const response = await fetch(`${API}/auth/logout/`, {
+            method: 'POST',
+            credentials: 'include'
+        });
+        if (!response.ok) {
+            throw new Error('Logout failed');
+        }
+        window.location.href = loginPage;
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+});
