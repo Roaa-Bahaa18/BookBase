@@ -11,6 +11,7 @@ SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
 
+
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
@@ -54,14 +55,14 @@ INSERT INTO `author` (`AuthorID`, `FName`, `LName`) VALUES
 
 CREATE TABLE `book` (
   `ISBN` varchar(20) NOT NULL,
-  `Title` varchar(150) DEFAULT NULL,
+  `Title` varchar(150) NOT NULL,
   `Category` varchar(50) DEFAULT NULL,
-  `Price` decimal(10,2) DEFAULT NULL CHECK (`Price` >= 0),
+  `Price` decimal(10,2) NOT NULL CHECK (`Price` >= 0),
   `PublicationYear` int(11) DEFAULT NULL,
-  `Stock` int(11) DEFAULT NULL CHECK (`Stock` >= 0),
-  `StockThreshold` int(11) DEFAULT 5 CHECK (`StockThreshold` >= 0),
+  `Stock` int(11) NOT NULL CHECK (`Stock` >= 0),
+  `StockThreshold` int(11) NOT NULL DEFAULT 5 CHECK (`StockThreshold` >= 0),
   `PublisherID` int(11) DEFAULT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `book`
@@ -82,30 +83,28 @@ INSERT INTO `book` (`ISBN`, `Title`, `Category`, `Price`, `PublicationYear`, `St
 --
 DELIMITER $$
 CREATE TRIGGER `autoPublisherOrder` AFTER UPDATE ON `book` FOR EACH ROW BEGIN
-    DECLARE newOrderID INT;
-    DECLARE orderQuantity INT DEFAULT 10;
-    IF OLD.Stock > OLD.StockThreshold
-       AND NEW.Stock < NEW.StockThreshold THEN
-        INSERT INTO PublisherOrder
-        (OrderDate, Price, PublisherID, Status)
-        VALUES
-        (CURDATE(), NEW.Price * orderQuantity,
-         NEW.PublisherID, 'Pending');
-        SET newOrderID = LAST_INSERT_ID();
-        INSERT INTO OrderItem
-        (OrderID, ISBN, Quantity)
-        VALUES
-        (newOrderID, NEW.ISBN, orderQuantity);
-    END IF;
+  DECLARE newOrderID INT;
+  DECLARE orderQuantity INT DEFAULT 10;
+
+  IF OLD.`Stock` > OLD.`StockThreshold`
+     AND NEW.`Stock` < NEW.`StockThreshold` THEN
+    INSERT INTO `publisherorder` (`OrderDate`, `Price`, `PublisherID`, `Status`)
+    VALUES (CURDATE(), NEW.`Price` * orderQuantity, NEW.`PublisherID`, 'Pending');
+
+    SET newOrderID = LAST_INSERT_ID();
+
+    INSERT INTO `orderitem` (`OrderID`, `ISBN`, `Quantity`)
+    VALUES (newOrderID, NEW.`ISBN`, orderQuantity);
+  END IF;
 END
 $$
 DELIMITER ;
 DELIMITER $$
 CREATE TRIGGER `preventNegativeStock` BEFORE UPDATE ON `book` FOR EACH ROW BEGIN
-IF NEW.Stock < 0 THEN
-SIGNAL SQLSTATE '45000'
-SET MESSAGE_TEXT ='Stock must be nonnegative ';
-END IF ;
+  IF NEW.`Stock` < 0 THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Stock must be nonnegative';
+  END IF;
 END
 $$
 DELIMITER ;
@@ -119,7 +118,7 @@ DELIMITER ;
 CREATE TABLE `cartitem` (
   `CartID` int(11) NOT NULL,
   `ISBN` varchar(20) NOT NULL,
-  `Quantity` int(11) DEFAULT NULL
+  `Quantity` int(11) NOT NULL CHECK (`Quantity` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -143,21 +142,21 @@ INSERT INTO `cartitem` (`CartID`, `ISBN`, `Quantity`) VALUES
 --
 
 CREATE TABLE `creditcard` (
-  `CardNumber` varchar(30) NOT NULL,
+  `CardNumber` varchar(19) NOT NULL,
   `ExpiryDate` date DEFAULT NULL,
   `CustomerID` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ;
 
 --
 -- Dumping data for table `creditcard`
 --
 
 INSERT INTO `creditcard` (`CardNumber`, `ExpiryDate`, `CustomerID`) VALUES
-('TEST-CARD-001', '2028-05-01', 1),
-('TEST-CARD-002', '2028-08-01', 2),
-('TEST-CARD-003', '2029-01-01', 3),
-('TEST-CARD-004', '2028-11-01', 4),
-('TEST-CARD-005', '2029-03-01', 5);
+('4000000000000001', '2028-05-01', 1),
+('4000000000000002', '2028-08-01', 2),
+('4000000000000003', '2029-01-01', 3),
+('4000000000000004', '2028-11-01', 4),
+('4000000000000005', '2029-03-01', 5);
 
 -- --------------------------------------------------------
 
@@ -175,12 +174,12 @@ CREATE TABLE `customer` (
 -- Dumping data for table `customer`
 --
 
-INSERT INTO `customer` (`UserID`, `ShippingAddress`,`PhoneNumber`) VALUES
-(1, 'Alexandria, Egypt','01279256103'),
-(2, 'Cairo, Egypt','01123871632'),
-(3, 'Giza, Egypt','01083652863'),
-(4, 'Mansoura, Egypt','01003478219'),
-(5, 'Tanta, Egypt','01284291034');
+INSERT INTO `customer` (`UserID`, `ShippingAddress`, `PhoneNumber`) VALUES
+(1, 'Alexandria, Egypt', '01279256103'),
+(2, 'Cairo, Egypt', '01123871632'),
+(3, 'Giza, Egypt', '01083652863'),
+(4, 'Mansoura, Egypt', '01003478219'),
+(5, 'Tanta, Egypt', '01284291034');
 
 -- --------------------------------------------------------
 
@@ -191,9 +190,9 @@ INSERT INTO `customer` (`UserID`, `ShippingAddress`,`PhoneNumber`) VALUES
 CREATE TABLE `customerorder` (
   `OrderID` int(11) NOT NULL,
   `OrderDate` date NOT NULL,
-  `Price` decimal(10,2) NOT NULL,
+  `Price` decimal(10,2) NOT NULL CHECK (`Price` >= 0),
   `CustomerID` int(11) NOT NULL,
-  `CardNumber` varchar(30) NOT NULL,
+  `CardNumber` varchar(19) NOT NULL,
   `Status` varchar(20) NOT NULL
 ) ;
 
@@ -202,18 +201,18 @@ CREATE TABLE `customerorder` (
 --
 
 INSERT INTO `customerorder` (`OrderID`, `OrderDate`, `Price`, `CustomerID`, `CardNumber`, `Status`) VALUES
-(1, '2026-12-01', 550.00, 1, 'TEST-CARD-001', 'Confirmed'),
-(2, '2026-12-03', 400.00, 2, 'TEST-CARD-002', 'Pending'),
-(3, '2026-12-05', 350.00, 3, 'TEST-CARD-003', 'Confirmed');
+(1, '2026-12-01', 550.00, 1, '4000000000000001', 'Confirmed'),
+(2, '2026-12-03', 400.00, 2, '4000000000000002', 'Pending'),
+(3, '2026-12-05', 350.00, 3, '4000000000000003', 'Confirmed');
 
 --
 -- Triggers `customerorder`
 --
 DELIMITER $$
 CREATE TRIGGER `addCustomerOrderAutomatic` BEFORE INSERT ON `customerorder` FOR EACH ROW BEGIN
-    INSERT INTO `Order` (OrderDate, Price, OrderType)
-    VALUES (NEW.OrderDate, NEW.Price, 'Customer');
-    SET NEW.OrderID = LAST_INSERT_ID();
+  INSERT INTO `order` (`OrderDate`, `Price`, `OrderType`)
+  VALUES (NEW.`OrderDate`, NEW.`Price`, 'Customer');
+  SET NEW.`OrderID` = LAST_INSERT_ID();
 END
 $$
 DELIMITER ;
@@ -227,7 +226,7 @@ DELIMITER ;
 CREATE TABLE `order` (
   `OrderID` int(11) NOT NULL,
   `OrderDate` date NOT NULL,
-  `Price` decimal(10,2) NOT NULL,
+  `Price` decimal(10,2) NOT NULL CHECK (`Price` >= 0),
   `OrderType` varchar(20) NOT NULL
 ) ;
 
@@ -251,8 +250,8 @@ INSERT INTO `order` (`OrderID`, `OrderDate`, `Price`, `OrderType`) VALUES
 CREATE TABLE `orderitem` (
   `OrderID` int(11) NOT NULL,
   `ISBN` varchar(20) NOT NULL,
-  `Quantity` int(11) NOT NULL
-) ;
+  `Quantity` int(11) NOT NULL CHECK (`Quantity` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `orderitem`
@@ -277,7 +276,7 @@ INSERT INTO `orderitem` (`OrderID`, `ISBN`, `Quantity`) VALUES
 
 CREATE TABLE `publisher` (
   `PublisherID` int(11) NOT NULL,
-  `Name` varchar(100) DEFAULT NULL
+  `Name` varchar(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -321,7 +320,7 @@ INSERT INTO `publisheraddress` (`PublisherID`, `Address`) VALUES
 CREATE TABLE `publisherorder` (
   `OrderID` int(11) NOT NULL,
   `OrderDate` date NOT NULL,
-  `Price` decimal(10,2) NOT NULL,
+  `Price` decimal(10,2) NOT NULL CHECK (`Price` >= 0),
   `PublisherID` int(11) NOT NULL,
   `Status` varchar(20) NOT NULL
 ) ;
@@ -339,21 +338,20 @@ INSERT INTO `publisherorder` (`OrderID`, `OrderDate`, `Price`, `PublisherID`, `S
 --
 DELIMITER $$
 CREATE TRIGGER `addPublisherOrderAutomatic` BEFORE INSERT ON `publisherorder` FOR EACH ROW BEGIN
-    INSERT INTO `Order` (OrderDate, Price, OrderType)
-    VALUES (NEW.OrderDate, NEW.Price, 'Publisher');
-    SET NEW.OrderID = LAST_INSERT_ID();
+  INSERT INTO `order` (`OrderDate`, `Price`, `OrderType`)
+  VALUES (NEW.`OrderDate`, NEW.`Price`, 'Publisher');
+  SET NEW.`OrderID` = LAST_INSERT_ID();
 END
 $$
 DELIMITER ;
 DELIMITER $$
 CREATE TRIGGER `updateStockAfterConfirmation` AFTER UPDATE ON `publisherorder` FOR EACH ROW BEGIN
-    IF OLD.`Status` = 'Pending'
-       AND NEW.`Status` = 'Confirmed' THEN
-        UPDATE Book
-        JOIN OrderItem ON Book.ISBN = OrderItem.ISBN
-        SET Book.Stock = Book.Stock + OrderItem.Quantity
-        WHERE OrderItem.OrderID = NEW.OrderID;
-    END IF;
+  IF OLD.`Status` = 'Pending' AND NEW.`Status` = 'Confirmed' THEN
+    UPDATE `book`
+    JOIN `orderitem` ON `book`.`ISBN` = `orderitem`.`ISBN`
+    SET `book`.`Stock` = `book`.`Stock` + `orderitem`.`Quantity`
+    WHERE `orderitem`.`OrderID` = NEW.`OrderID`;
+  END IF;
 END
 $$
 DELIMITER ;
@@ -388,7 +386,7 @@ INSERT INTO `publisherphone` (`PublisherID`, `PhoneNumber`) VALUES
 
 CREATE TABLE `shoppingcart` (
   `CartID` int(11) NOT NULL,
-  `NoOfItems` int(11) DEFAULT NULL,
+  `NoOfItems` int(11) DEFAULT 0,
   `CustomerID` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -411,12 +409,12 @@ INSERT INTO `shoppingcart` (`CartID`, `NoOfItems`, `CustomerID`) VALUES
 
 CREATE TABLE `user` (
   `UserID` int(11) NOT NULL,
-  `Username` varchar(50) DEFAULT NULL,
-  `Email` varchar(100) DEFAULT NULL,
-  `PasswordHash` varchar(255) DEFAULT NULL,
+  `Username` varchar(50) NOT NULL,
+  `Email` varchar(100) NOT NULL,
+  `PasswordHash` varchar(255) NOT NULL,
   `FName` varchar(50) DEFAULT NULL,
   `LName` varchar(50) DEFAULT NULL,
-  `Role` varchar(30) DEFAULT NULL
+  `Role` varchar(30) NOT NULL
 ) ;
 
 --
@@ -424,20 +422,22 @@ CREATE TABLE `user` (
 --
 
 INSERT INTO `user` (`UserID`, `Username`, `Email`, `PasswordHash`, `FName`, `LName`, `Role`) VALUES
-(1, 'ahmed123', 'ahmed@gmail.com', 'hash001', 'Ahmed', 'Ali', 'Customer'),
-(2, 'sara456', 'sara@gmail.com', 'hash002', 'Sara', 'Mohamed', 'Customer'),
-(3, 'omar789', 'omar@gmail.com', 'hash003', 'Omar', 'Hassan', 'Customer'),
-(4, 'nour321', 'nour@gmail.com', 'hash004', 'Nour', 'Ahmed', 'Customer'),
-(5, 'mariam654', 'mariam@gmail.com', 'hash005', 'Mariam', 'Khaled', 'Customer'),
-(6, 'admin01', 'admin@gmail.com', 'hash006', 'Store', 'Admin', 'Admin');
+(1, 'ahmed123', 'ahmed@gmail.com', 'pbkdf2_sha256$870000$bookstore_user_1$58ECPv+KgQqZrFowr1LFW3rvKbM1yXSACzJFCfGFB2Q=', 'Ahmed', 'Ali', 'Customer'),
+(2, 'sara456', 'sara@gmail.com', 'pbkdf2_sha256$870000$bookstore_user_2$hEmhV+CHcQdmH965niYP+y9kaLTBy8T+ean1xOK+fjA=', 'Sara', 'Mohamed', 'Customer'),
+(3, 'omar789', 'omar@gmail.com', 'pbkdf2_sha256$870000$bookstore_user_3$YPg0kq13YyEJXyD91S9kMY1t6be69ynmdTyPidJrooQ=', 'Omar', 'Hassan', 'Customer'),
+(4, 'nour321', 'nour@gmail.com', 'pbkdf2_sha256$870000$bookstore_user_4$/zFJM4le4dT8gO6U6s9Q/pE8UFOedGKhHZNJhjaql+U=', 'Nour', 'Ahmed', 'Customer'),
+(5, 'mariam654', 'mariam@gmail.com', 'pbkdf2_sha256$870000$bookstore_user_5$zA7qBfja0Ge49n6gIujmleS6OKYkZZB/tdDCu42X3Lc=', 'Mariam', 'Khaled', 'Customer'),
+(6, 'admin01', 'admin@gmail.com', 'pbkdf2_sha256$870000$bookstore_user_6$ehK57KHeSmOK9+t0F1A7FL5TB49Re4JfiW7ElQdzTnc=', 'Store', 'Admin', 'Admin');
 
 --
 -- Triggers `user`
 --
 DELIMITER $$
-CREATE TRIGGER `addCustomerAutomatic` AFTER INSERT ON `user` FOR EACH ROW INSERT INTO Customer(UserID)
-SELECT NEW.UserID
-WHERE NEW.Role ='Customer'
+CREATE TRIGGER `addCustomerAutomatic` AFTER INSERT ON `user` FOR EACH ROW BEGIN
+  IF NEW.`Role` = 'Customer' THEN
+    INSERT INTO `customer` (`UserID`) VALUES (NEW.`UserID`);
+  END IF;
+END
 $$
 DELIMITER ;
 
@@ -482,21 +482,21 @@ ALTER TABLE `author`
 --
 ALTER TABLE `book`
   ADD PRIMARY KEY (`ISBN`),
-  ADD KEY `PublisherID` (`PublisherID`);
+  ADD KEY `idx_book_publisher` (`PublisherID`);
 
 --
 -- Indexes for table `cartitem`
 --
 ALTER TABLE `cartitem`
   ADD PRIMARY KEY (`CartID`,`ISBN`),
-  ADD KEY `ISBN` (`ISBN`);
+  ADD KEY `idx_cartitem_isbn` (`ISBN`);
 
 --
 -- Indexes for table `creditcard`
 --
 ALTER TABLE `creditcard`
   ADD PRIMARY KEY (`CardNumber`),
-  ADD KEY `CustomerID` (`CustomerID`);
+  ADD KEY `idx_creditcard_customer` (`CustomerID`);
 
 --
 -- Indexes for table `customer`
@@ -509,8 +509,8 @@ ALTER TABLE `customer`
 --
 ALTER TABLE `customerorder`
   ADD PRIMARY KEY (`OrderID`),
-  ADD KEY `CustomerID` (`CustomerID`),
-  ADD KEY `CardNumber` (`CardNumber`);
+  ADD KEY `idx_customerorder_customer` (`CustomerID`),
+  ADD KEY `idx_customerorder_card` (`CardNumber`);
 
 --
 -- Indexes for table `order`
@@ -523,7 +523,7 @@ ALTER TABLE `order`
 --
 ALTER TABLE `orderitem`
   ADD PRIMARY KEY (`OrderID`,`ISBN`),
-  ADD KEY `ISBN` (`ISBN`);
+  ADD KEY `idx_orderitem_isbn` (`ISBN`);
 
 --
 -- Indexes for table `publisher`
@@ -542,7 +542,7 @@ ALTER TABLE `publisheraddress`
 --
 ALTER TABLE `publisherorder`
   ADD PRIMARY KEY (`OrderID`),
-  ADD KEY `PublisherID` (`PublisherID`);
+  ADD KEY `idx_publisherorder_publisher` (`PublisherID`);
 
 --
 -- Indexes for table `publisherphone`
@@ -555,22 +555,22 @@ ALTER TABLE `publisherphone`
 --
 ALTER TABLE `shoppingcart`
   ADD PRIMARY KEY (`CartID`),
-  ADD UNIQUE KEY `CustomerID` (`CustomerID`);
+  ADD UNIQUE KEY `uq_shoppingcart_customer` (`CustomerID`);
 
 --
 -- Indexes for table `user`
 --
 ALTER TABLE `user`
   ADD PRIMARY KEY (`UserID`),
-  ADD UNIQUE KEY `Username` (`Username`),
-  ADD UNIQUE KEY `Email` (`Email`);
+  ADD UNIQUE KEY `uq_user_username` (`Username`),
+  ADD UNIQUE KEY `uq_user_email` (`Email`);
 
 --
 -- Indexes for table `writes_book`
 --
 ALTER TABLE `writes_book`
   ADD PRIMARY KEY (`ISBN`,`AuthorID`),
-  ADD KEY `AuthorID` (`AuthorID`);
+  ADD KEY `idx_writesbook_author` (`AuthorID`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -614,72 +614,73 @@ ALTER TABLE `user`
 -- Constraints for table `book`
 --
 ALTER TABLE `book`
-  ADD CONSTRAINT `book_ibfk_1` FOREIGN KEY (`PublisherID`) REFERENCES `publisher` (`PublisherID`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_book_publisher` FOREIGN KEY (`PublisherID`) REFERENCES `publisher` (`PublisherID`) ON UPDATE CASCADE;
 
 --
 -- Constraints for table `cartitem`
 --
 ALTER TABLE `cartitem`
-  ADD CONSTRAINT `cartitem_ibfk_1` FOREIGN KEY (`CartID`) REFERENCES `shoppingcart` (`CartID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `cartitem_ibfk_2` FOREIGN KEY (`ISBN`) REFERENCES `book` (`ISBN`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_cartitem_book` FOREIGN KEY (`ISBN`) REFERENCES `book` (`ISBN`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_cartitem_cart` FOREIGN KEY (`CartID`) REFERENCES `shoppingcart` (`CartID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `creditcard`
 --
 ALTER TABLE `creditcard`
-  ADD CONSTRAINT `creditcard_ibfk_1` FOREIGN KEY (`CustomerID`) REFERENCES `customer` (`UserID`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_creditcard_customer` FOREIGN KEY (`CustomerID`) REFERENCES `customer` (`UserID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `customer`
 --
 ALTER TABLE `customer`
-  ADD CONSTRAINT `customer_ibfk_1` FOREIGN KEY (`UserID`) REFERENCES `user` (`UserID`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_customer_user` FOREIGN KEY (`UserID`) REFERENCES `user` (`UserID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `customerorder`
 --
 ALTER TABLE `customerorder`
-  ADD CONSTRAINT `customerorder_ibfk_1` FOREIGN KEY (`OrderID`) REFERENCES `order` (`OrderID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `customerorder_ibfk_2` FOREIGN KEY (`CustomerID`) REFERENCES `customer` (`UserID`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `customerorder_ibfk_3` FOREIGN KEY (`CardNumber`) REFERENCES `creditcard` (`CardNumber`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_customerorder_card` FOREIGN KEY (`CardNumber`) REFERENCES `creditcard` (`CardNumber`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_customerorder_customer` FOREIGN KEY (`CustomerID`) REFERENCES `customer` (`UserID`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_customerorder_order` FOREIGN KEY (`OrderID`) REFERENCES `order` (`OrderID`) ON DELETE CASCADE ON UPDATE CASCADE;
+
 --
 -- Constraints for table `orderitem`
 --
 ALTER TABLE `orderitem`
-  ADD CONSTRAINT `orderitem_ibfk_1` FOREIGN KEY (`OrderID`) REFERENCES `order` (`OrderID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `orderitem_ibfk_2` FOREIGN KEY (`ISBN`) REFERENCES `book` (`ISBN`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_orderitem_book` FOREIGN KEY (`ISBN`) REFERENCES `book` (`ISBN`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_orderitem_order` FOREIGN KEY (`OrderID`) REFERENCES `order` (`OrderID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `publisheraddress`
 --
 ALTER TABLE `publisheraddress`
-  ADD CONSTRAINT `publisheraddress_ibfk_1` FOREIGN KEY (`PublisherID`) REFERENCES `publisher` (`PublisherID`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_publisheraddress_publisher` FOREIGN KEY (`PublisherID`) REFERENCES `publisher` (`PublisherID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `publisherorder`
 --
 ALTER TABLE `publisherorder`
-  ADD CONSTRAINT `publisherorder_ibfk_1` FOREIGN KEY (`OrderID`) REFERENCES `order` (`OrderID`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `publisherorder_ibfk_2` FOREIGN KEY (`PublisherID`) REFERENCES `publisher` (`PublisherID`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_publisherorder_order` FOREIGN KEY (`OrderID`) REFERENCES `order` (`OrderID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_publisherorder_publisher` FOREIGN KEY (`PublisherID`) REFERENCES `publisher` (`PublisherID`) ON UPDATE CASCADE;
 
 --
 -- Constraints for table `publisherphone`
 --
 ALTER TABLE `publisherphone`
-  ADD CONSTRAINT `publisherphone_ibfk_1` FOREIGN KEY (`PublisherID`) REFERENCES `publisher` (`PublisherID`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_publisherphone_publisher` FOREIGN KEY (`PublisherID`) REFERENCES `publisher` (`PublisherID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `shoppingcart`
 --
 ALTER TABLE `shoppingcart`
-  ADD CONSTRAINT `shoppingcart_ibfk_1` FOREIGN KEY (`CustomerID`) REFERENCES `customer` (`UserID`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_shoppingcart_customer` FOREIGN KEY (`CustomerID`) REFERENCES `customer` (`UserID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `writes_book`
 --
 ALTER TABLE `writes_book`
-  ADD CONSTRAINT `writes_book_ibfk_1` FOREIGN KEY (`ISBN`) REFERENCES `book` (`ISBN`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `writes_book_ibfk_2` FOREIGN KEY (`AuthorID`) REFERENCES `author` (`AuthorID`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_writesbook_author` FOREIGN KEY (`AuthorID`) REFERENCES `author` (`AuthorID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_writesbook_book` FOREIGN KEY (`ISBN`) REFERENCES `book` (`ISBN`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
