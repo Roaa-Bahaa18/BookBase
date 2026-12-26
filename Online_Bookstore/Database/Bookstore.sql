@@ -88,8 +88,15 @@ CREATE TRIGGER `autoPublisherOrder` AFTER UPDATE ON `book` FOR EACH ROW BEGIN
 
   IF OLD.`Stock` > OLD.`StockThreshold`
      AND NEW.`Stock` < NEW.`StockThreshold` THEN
-    INSERT INTO `publisherorder` (`OrderDate`, `Price`, `PublisherID`, `Status`)
-    VALUES (CURDATE(), NEW.`Price` * orderQuantity, NEW.`PublisherID`, 'Pending');
+    INSERT INTO `order` (`OrderDate`, `Price`, `OrderType`)
+        VALUES (
+            CURDATE(),
+            NEW.`Price` * orderQuantity,
+            'Publisher'
+        );
+    SET newOrderID = LAST_INSERT_ID();
+    INSERT INTO `publisherorder` (`OrderID`,`OrderDate`, `Price`, `PublisherID`, `Status`)
+    VALUES (newOrderID,CURDATE(), NEW.`Price` * orderQuantity, NEW.`PublisherID`, 'Pending');
 
     SET newOrderID = LAST_INSERT_ID();
 
