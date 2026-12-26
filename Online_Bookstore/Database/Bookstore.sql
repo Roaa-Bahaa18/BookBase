@@ -206,20 +206,6 @@ INSERT INTO `customerorder` (`OrderID`, `OrderDate`, `Price`, `CustomerID`, `Car
 (3, '2026-12-05', 350.00, 3, '4000000000000003', 'Confirmed');
 
 --
--- Triggers `customerorder`
---
-DELIMITER $$
-CREATE TRIGGER `addCustomerOrderAutomatic` BEFORE INSERT ON `customerorder` FOR EACH ROW BEGIN
-  INSERT INTO `order` (`OrderDate`, `Price`, `OrderType`)
-  VALUES (NEW.`OrderDate`, NEW.`Price`, 'Customer');
-  SET NEW.`OrderID` = LAST_INSERT_ID();
-END
-$$
-DELIMITER ;
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `order`
 --
 
@@ -336,14 +322,6 @@ INSERT INTO `publisherorder` (`OrderID`, `OrderDate`, `Price`, `PublisherID`, `S
 --
 -- Triggers `publisherorder`
 --
-DELIMITER $$
-CREATE TRIGGER `addPublisherOrderAutomatic` BEFORE INSERT ON `publisherorder` FOR EACH ROW BEGIN
-  INSERT INTO `order` (`OrderDate`, `Price`, `OrderType`)
-  VALUES (NEW.`OrderDate`, NEW.`Price`, 'Publisher');
-  SET NEW.`OrderID` = LAST_INSERT_ID();
-END
-$$
-DELIMITER ;
 DELIMITER $$
 CREATE TRIGGER `updateStockAfterConfirmation` AFTER UPDATE ON `publisherorder` FOR EACH ROW BEGIN
   IF OLD.`Status` = 'Pending' AND NEW.`Status` = 'Confirmed' THEN

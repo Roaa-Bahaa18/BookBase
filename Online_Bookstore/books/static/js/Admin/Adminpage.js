@@ -403,7 +403,7 @@ document.getElementById('generateTopCustomersReportBtn').addEventListener('click
             row.innerHTML = `
                 <td>${customer.customer_name}</td>
                 <td>${customer.email}</td>
-                <td>${customer.total_orders}</td>
+                <td>${customer.orders}</td>
                 <td>${customer.total_purchase}</td>
             `;
 
