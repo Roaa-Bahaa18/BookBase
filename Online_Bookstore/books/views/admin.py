@@ -194,9 +194,11 @@ def place_publisher_order(request):
         order = Order.objects.create(
             OrderDate = timezone.now(),
             price = quantity * book.price,
+            OrderType = "Publisher"
         )
         PublisherOrder.objects.create(
             PublisherID=publisher,
+            OrderID = order,
             OrderDate = timezone.now(),
             Price = quantity * book.price,
             Status="Pending",

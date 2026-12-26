@@ -286,7 +286,10 @@ if(buttonText == "Edit Stock"){
         );
 
         const data = await response.json();
+         loadPublisherOrders();
+         loadPendingOrdersReport();
             alert(data.message || (response.ok ? 'Order Placed!' : 'Could not place order.'));
+
         }
     catch {
         alert('Could not connect to the server');
