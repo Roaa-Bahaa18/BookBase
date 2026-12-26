@@ -70,8 +70,11 @@ document.addEventListener('DOMContentLoaded',async() =>{
     }
 });
 document.getElementById('cartContainer').addEventListener('click',async (event) =>{
-    if(event.target.classList.contains('remove-btn')){
-        const isbn = event.target.dataset.isbn;
+    console.log("Removing from cart..");
+    const button = event.target.closest('.remove-btn');
+    if (!button) return;
+
+    const isbn = button.dataset.isbn;
         try{
             const response = await fetch(`${API}/cart/remove/`,{
                 method: 'POST',
@@ -92,7 +95,7 @@ document.getElementById('cartContainer').addEventListener('click',async (event) 
             console.error('Error removing book:',error);
             alert(error.message);
         }
-    }
+
 });
 // document.getElementById('clearCartBtn').addEventListener('click',async()=>{
 //         try{

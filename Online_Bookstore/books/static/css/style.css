@@ -233,19 +233,26 @@ font-family:"Space Grotesk", sans-serif;
     box-shadow: 0 0 5px rgba(169, 113, 66, 0.3);
     outline: none;
 }
-.books-container {
+#booksContainer {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
     gap: 25px;
-    margin-top: 20px;
+    width: 100%;
 }
+
 .book-card {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
     background-color: var(--chocolate);
     color: var(--cream);
     border: 1px solid var(--coffee);
     border-radius: 15px;
-    padding: 20px;
-    text-align: center;
+    text-align: left;
     box-shadow: 0 3px 10px rgba(92, 64, 51, 0.15);
     transition: 0.3s ease;
 }
@@ -254,40 +261,70 @@ font-family:"Space Grotesk", sans-serif;
     transform: translateY(-5px);
     box-shadow: 0 6px 15px rgba(92, 64, 51, 0.25);
 }
-.book-card img {
-    width: 100%;
-    height: 220px;
-    object-fit: contain;
-    border-radius: 8px;
-    margin-bottom: 15px;
-}
-.book-card h5 {
-    color: var(--cream);
-    font-weight: bold;
-    margin-bottom: 12px;
+
+.book-image {
+    width: 110px;
+    height: 165px;
 }
 
-.book-card p {
-    color: var(--beige);
-    margin-bottom: 8px;
-    font-size: 0.95rem;
+.book-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 15px;
 }
-.book-card button {
+
+.book-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.book-info h5 {
+    color: var(--cream);
+    font-weight: bold;
+    font-size: 1.15rem;
+    margin: 0 0 8px;
+}
+
+.book-info p {
+    color: var(--beige);
+    font-size: 0.95rem;
+    margin: 0 0 6px;
+}
+
+.add-to-cart-btn {
+    grid-column: 1 / -1;   /* span both columns */
+    width: 100%;
+    padding: 10px;
     background-color: var(--cream);
     color: var(--chocolate);
-    border: 1px solid var(--cream);
+    border: none;
     border-radius: 25px;
-    padding: 9px 22px;
-    font-size: 0.95rem;
     font-weight: 500;
     cursor: pointer;
     transition: 0.3s ease;
 }
 
-.book-card button:hover {
+.add-to-cart-btn:hover {
     background-color: var(--beige);
-    color: var(--chocolate);
-    transform: translateY(-2px);
+}
+
+@media (max-width: 1000px) {
+    .books-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 500px) {
+    .book-card {
+        grid-template-columns: 85px minmax(0, 1fr);
+    }
+
+    .book-image {
+        width: 85px;
+        height: 130px;
+    }
 }
 #noBooksMessage {
     color: var(--chocolate);

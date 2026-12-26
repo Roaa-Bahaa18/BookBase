@@ -53,19 +53,29 @@ function displayBooks(books) {
     }
     books.forEach(book => {
         const bookCard = document.createElement('div');
+        console.log(book.ISBN);
+        console.log(`${IMAGES_URL}/${book.ISBN}.jpg`);
         bookCard.classList.add('book-card');
         bookCard.innerHTML = `
+            <div class="book-image">
+                <img src="${IMAGES_URL}/${book.ISBN}.jpg"
+                alt="${book.title}"
+                onerror="this.src='${IMAGES_URL}/default-book.png'">
+         </div>
+         <div class="book-info">
             <h5>${book.title}</h5>
-p><strong>ISBN:</strong> ${book.ISBN}</p>
-<p><strong>Author:</strong> ${book.authors.join(', ')}</p>
+            <p><strong>ISBN:</strong> ${book.ISBN}</p>
+            <p><strong>Author:</strong> ${book.authors.join(', ')}</p>
             <p><strong>Publisher:</strong> ${book.publisher}</p>
             <p><strong>Price:</strong> ${book.price}</p>
             <p><strong>Category:</strong> ${book.category}</p>
             <p><strong>Quantity:</strong> ${book.Stock}</p>
             <p><strong>Publication Year:</strong> ${book.publication_year}</p>
+            </div>
             <button class="add-to-cart-btn">
                 Add to Shopping Cart
             </button>
+
         `;
         const button = bookCard.querySelector('.add-to-cart-btn');
         button.addEventListener('click', () => {
