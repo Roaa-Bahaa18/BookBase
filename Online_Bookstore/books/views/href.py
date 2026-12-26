@@ -38,11 +38,35 @@ from django.contrib.auth import logout, update_session_auth_hash
 from django.shortcuts import render
 from functools import wraps
 from django.http import JsonResponse
+def admin_only(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return JsonResponse({"error": "Login required"}, status=401)
+        if request.user.role != "Admin":
+            return JsonResponse({"error": "Access denied"}, status=403)
+        return view_func(request, *args, **kwargs)
+    return wrapper
+def customer_only(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+
+        if not request.user.is_authenticated:
+            return JsonResponse({"error": "Login required"}, status=401)
+        if request.user.role != "Customer":
+            return JsonResponse({"error": "Access denied"}, status=403)
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
 
 def home(request):
     return render(request, 'Auth/Login.html')
+@csrf_exempt
+@customer_only
 def cart_page(request):
     return render(request, 'Customer/Cart.html')
+@csrf_exempt
+@customer_only
 def profile_page(request):
     return render(request, 'Customer/Profile.html')
 @ensure_csrf_cookie
@@ -52,7 +76,11 @@ def hrefLogin(request):
     return render(request, 'Auth/Login.html')
 def hrefforgotpassword(request):
     return render(request, 'Auth/ForgotPassword.html')
+@csrf_exempt
+@admin_only
 def admin_page(request):
     return render(request, 'Admin/Adminpage.html')
+@csrf_exempt
+@customer_only
 def customer_page(request):
     return render(request, 'Customer/Customerpage.html')
