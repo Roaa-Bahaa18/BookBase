@@ -212,15 +212,18 @@ def edit_profile(request):
 
     # update
     user_fields = ["username", "email", "first_name", "last_name"]
-    customer_fields = ["phone_number", "shipping_address"]
+    customer_fields = {
+        "phone_number": "phonenumber",
+        "shipping_address": "shipping_address"
+    }
 
     for field in user_fields:
         if field in data:
             setattr(user, field, data[field])
 
-    for field in customer_fields:
-        if field in data:
-            setattr(customer, field, data[field])
+    for data_field, model_field in customer_fields.items():
+        if data_field in data:
+            setattr(customer, model_field, data[data_field])
 
     try:
         with transaction.atomic():
@@ -239,7 +242,7 @@ def edit_profile(request):
             "email": user.email,
             "first_name": user.first_name,
             "last_name": user.last_name,
-            "phone_number": customer.phone_number,
+            "phone_number": customer.phonenumber,
             "shipping_address": customer.shipping_address
         }
     }, status=200)
