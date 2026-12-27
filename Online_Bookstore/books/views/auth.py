@@ -50,3 +50,45 @@ def login_user(request):
     request.session['role']= user.role
     return JsonResponse({"message": "Login successful", "role": user.role,"username": user.username})
 
+@csrf_exempt
+def forgot_password(request):
+    if request.method != "POST":
+        return JsonResponse({
+            "message": "Only POST requests are allowed"
+        }, status=405)
+
+    try:
+        data = json.loads(request.body)
+
+        email = data.get("email")
+        password = data.get("password")
+        confirm_password = data.get("confirmPassword")
+
+        if not email or not password or not confirm_password:
+            return JsonResponse({
+                "message": "All fields are required"
+            }, status=400)
+
+        if password != confirm_password:
+            return JsonResponse({
+                "message": "Passwords do not match"
+            }, status=400)
+
+        try:
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            return JsonResponse({
+                "message": "No account found with this email"
+            }, status=404)
+
+        user.set_password(password)
+        user.save()
+
+        return JsonResponse({
+            "message": "Password reset successfully!"
+        })
+
+    except json.JSONDecodeError:
+        return JsonResponse({
+            "message": "Invalid JSON data"
+        }, status=400)

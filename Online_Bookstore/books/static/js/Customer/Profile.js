@@ -32,6 +32,7 @@ async function displayProfile(){
         }
 
         const user = await response.json();
+       
 
         document.getElementById('profileName').textContent = user.first_name + " " + user.last_name;
         document.getElementById('profileEmail').textContent = user.email;
@@ -102,37 +103,34 @@ document.querySelector('.edit-profile-form').addEventListener('submit',async eve
 
     const errorMsg = document.getElementById('errorMsg');
     errorMsg.textContent = '';
-errorMsg.style.display = 'none';
-    const username = document.getElementById('editName').value;
-    const nameParts = username.trim().split(/\s+/);
+    errorMsg.style.display = 'none';
+   
+    const fullName = document.getElementById('editName').value.trim();
+    const nameParts = fullName.split(/\s+/);
+
     const first_name = nameParts[0];
     const last_name = nameParts.slice(1).join(' ');
-    const email = document.getElementById('editEmail').value;
-    const phone = document.getElementById('editPhone').value;
-    const address = document.getElementById('editAddress').value;
-    const currentPassword = document.getElementById('currentPassword').value.trim();
-    const newPassword = document.getElementById('newPassword').value.trim();
-    const confirmPassword = document.getElementById('confirmPassword').value.trim();
-    if (!first_name || !last_name) {
-    errorMsg.textContent = 'Please enter your first and last name.';
+
+    const email = document.getElementById('editEmail').value.trim();
+    const phone = document.getElementById('editPhone').value.trim();
+    const address = document.getElementById('editAddress').value.trim();
+
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (!first_name || !last_name || !email || !phone || !address) {
+        errorMsg.textContent = 'Please fill all required fields.';
+        errorMsg.style.display = 'block';
+        return;
+    }
+if (!/^\d{11}$/.test(phone)) {
+    errorMsg.textContent = 'Phone number must be at least 11 characters.';
     errorMsg.style.display = 'block';
     return;
 }
-
-const changingPassword =
-    newPassword.length > 0 || confirmPassword.length > 0;
-
-if (changingPassword &&
-    (currentPassword.length === 0 ||
-     newPassword.length === 0 ||
-     confirmPassword.length === 0)) {
-
-    errorMsg.textContent = 'Fill in all three password fields to change your password.';
-    errorMsg.style.display = 'block';
-    return;
-}
-
-    const isValidEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
+    const isValidEmail =
+        /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
 
     if (!isValidEmail) {
         errorMsg.textContent = 'Invalid Email Format.';
@@ -140,27 +138,61 @@ if (changingPassword &&
         return;
     }
 
-if (changingPassword) {
-    const validPassword =
-        newPassword.length >= 8 &&
-        newPassword.length <= 12 &&
-        /[A-Z]/.test(newPassword) &&
-        /[a-z]/.test(newPassword) &&
-        /[0-9]/.test(newPassword) &&
-        /[^a-zA-Z0-9]/.test(newPassword);
+    const changingPassword =
+        newPassword.length > 0 ||
+        confirmPassword.length > 0;
 
-    if (!validPassword) {
-        errorMsg.textContent = 'Password must be 8–12 characters and contain uppercase, lowercase, a digit, and a special character.';
-        errorMsg.style.display = 'block';
-        return;
+    if (changingPassword) {
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            errorMsg.textContent =
+                'Fill in all three password fields to change your password.';
+            errorMsg.style.display = 'block';
+            return;
+        }
+
+        if (newPassword.length < 8 || newPassword.length > 12) {
+            errorMsg.textContent =
+                'Password must contain between 8 and 12 characters.';
+            errorMsg.style.display = 'block';
+            return;
+        }
+
+        if (!/[A-Z]/.test(newPassword)) {
+            errorMsg.textContent =
+                'Password must contain at least one uppercase character.';
+            errorMsg.style.display = 'block';
+            return;
+        }
+
+        if (!/[a-z]/.test(newPassword)) {
+            errorMsg.textContent =
+                'Password must contain at least one lowercase character.';
+            errorMsg.style.display = 'block';
+            return;
+        }
+
+        if (!/[0-9]/.test(newPassword)) {
+            errorMsg.textContent =
+                'Password must contain at least one digit.';
+            errorMsg.style.display = 'block';
+            return;
+        }
+
+        if (!/[^a-zA-Z0-9]/.test(newPassword)) {
+            errorMsg.textContent =
+                'Password must contain at least one special character.';
+            errorMsg.style.display = 'block';
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            errorMsg.textContent = 'Passwords do not match.';
+            errorMsg.style.display = 'block';
+            return;
+        }
     }
 
-    if (newPassword !== confirmPassword) {
-        errorMsg.textContent = 'Passwords do not match.';
-        errorMsg.style.display = 'block';
-        return;
-    }
-}
     try {
         const response = await fetch(`${API}/auth/profile/`, {
             method: 'PATCH',
@@ -182,12 +214,13 @@ if (changingPassword) {
 
         const data = await response.json();
         
+        
 
 if (!response.ok) {
     throw new Error(data.error || 'Could not update profile');
 }
 
-// Change password only if the user filled in the password fields
+
 if (changingPassword) {
     const passwordResponse = await fetch(`${API}/auth/change-password/`, {
         method: 'POST',
@@ -217,7 +250,7 @@ if (changingPassword) {
 
 
         alert('Profile updated successfully!');
-        await displayProfile();
+       await displayProfile();
 
 
     } catch (error) {

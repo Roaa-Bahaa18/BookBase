@@ -67,6 +67,12 @@ document.getElementById('registerBtn').addEventListener('click', async () => {
         return;
     }
 
+if (!/^\d{11}$/.test(phone)) {
+    errorMsg.textContent = 'Phone number must be at least 11 characters.';
+    errorMsg.style.display = 'block';
+    return;
+}
+
     const isValidEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
 
     if (!isValidEmail) {

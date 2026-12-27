@@ -1,5 +1,5 @@
 
-const API = 'http://127.0.0.1:8000/';
+const API = 'http://127.0.0.1:8000';
 
 //CSRF Token from the browsers cookie so javascript can send request
 function getCookie(name) {

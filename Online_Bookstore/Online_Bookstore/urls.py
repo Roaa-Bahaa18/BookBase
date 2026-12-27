@@ -32,7 +32,7 @@ urlpatterns = [
     path('books/search/author/', views.get_book_by_author,name='get_books_by_author'),
     path('books/search/publisher/', views.get_book_by_publisher,name='get_books_by_publisher'),
     path('admin/getcustomers/',views.get_customers,name='get_customers'),
-
+    path('auth/forgot-password/', views.forgot_password, name='forgot_password'),
     path('auth/login/', views.login_user, name='login_user'),
     path('books/addbook/', views.add_book, name='add_book'),
     path('books/total_sales/',views.total_sales,name='total_sales'),
