@@ -238,9 +238,15 @@ document.getElementById('logoutBtn').addEventListener('click', async event => {
         if (!response.ok) {
             throw new Error('Logout failed');
         }
+        deleteCookie('csrftoken');
+        deleteCookie('sessionid');
         window.location.href = loginPage;
     } catch (error) {
         console.error(error);
         alert(error.message);
     }
 });
+
+function deleteCookie(name) {
+    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+}

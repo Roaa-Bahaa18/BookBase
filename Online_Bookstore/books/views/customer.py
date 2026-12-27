@@ -21,6 +21,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth import logout
 from django.db.models import Prefetch
 from django.db import transaction, IntegrityError
+from torch.distributed.elastic.multiprocessing.redirects import redirect
+
 from ..models import (
     Book, WritesBook, Customer, Order, OrderItem,
     PublisherOrder, CustomerOrder, User, ShoppingCart,
